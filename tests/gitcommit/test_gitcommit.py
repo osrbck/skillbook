@@ -664,6 +664,9 @@ class RunTest(Base):
                          "gemini-3.5-flash-lite")
         self.assertEqual(pick("agy", ids("gemini-4-argon-low", "gemini-3.8-flash-high", "gemini-3.8-flash-low",
                                          "gemini-3.8-flash-medium")), "gemini-3.8-flash-low")
+        self.assertEqual(pick("agy", ids("gemini-4-hydrogen-high", "gemini-4-hydrogen-low", "gemini-3.8-flash-low")),
+                         "gemini-4-hydrogen-low", "Hydrogen, Gemini 4's small model, before 3.8 Flash")
+        self.assertEqual(pick("agy", ids("gemini-4-hydrogen-low", "gemini-3.5-flash-lite")), "gemini-3.5-flash-lite")
         kiro = [{"id": "auto", "rate": 1.0}, {"id": "claude-opus-5.5", "rate": 2.0}, {"id": "claude-haiku-4.5", "rate": 0.4},
                 {"id": "claude-haiku-5.5", "rate": 0.06}, {"id": "qwen3-coder-next", "rate": 0.05, "preview": True}]
         self.assertEqual(pick("kiro", kiro), "claude-haiku-5.5")

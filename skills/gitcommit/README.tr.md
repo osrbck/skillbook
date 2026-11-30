@@ -66,7 +66,7 @@ kalan her şey ancak ondan sonra kısılır.
 |---|---|
 | Claude Code | güncel Haiku (`haiku` takma adı) |
 | Codex | hesabının listelediği en yeni Luna (yoksa nano / mini) |
-| Antigravity | hesabının listelediği en yeni Flash-Lite, yoksa en hafif eforda Flash |
+| Antigravity | hesabının listelediği en yeni Flash-Lite, yoksa Gemini 4 Hydrogen, yoksa Flash; en hafif eforda |
 | Kiro | listelediği en yeni Haiku sınıfı model, yoksa en düşük oranlı modeli, yoksa Auto |
 
 Model, sağlayıcının kendi CLI'ından model listesi istenerek bulunur; yeni bir sürüm çıktığında

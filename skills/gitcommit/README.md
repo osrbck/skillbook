@@ -65,7 +65,7 @@ truthfully, and only then is everything else cut.
 |---|---|
 | Claude Code | the current Haiku (the `haiku` alias) |
 | Codex | the newest Luna your account lists (else nano / mini) |
-| Antigravity | the newest Flash-Lite your account lists, else Flash at its lightest effort |
+| Antigravity | the newest Flash-Lite your account lists, else Gemini 4 Hydrogen, else Flash, at its lightest effort |
 | Kiro | the newest Haiku-class model it lists, else its lowest-rate model, else Auto |
 
 The model is found by asking the provider's own CLI for its model list, so a new release is

@@ -5,6 +5,10 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) · [Semantic Ve
 ## [Unreleased]
 
 ### Changed
+- In Antigravity the plan is written by Gemini 4 Hydrogen where `agy models` lists it and no
+  Flash-Lite is listed, before 3.8 Flash. Hydrogen is Gemini 4's small model and agentack
+  already uses it for mechanical work; a dry run with `gemini-4-hydrogen-low` returned a valid
+  plan in about the same time as 3.8 Flash (2026-11-30)
 - Grouping is by piece of work, not by folder. The plan starts from one commit and splits only
   where part of the work has a purpose of its own; the same change made in several modules is
   one commit. The prompt tells the model how large the change is (files and lines) and what

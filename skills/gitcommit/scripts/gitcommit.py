@@ -787,7 +787,7 @@ HOSTS = ("claude", "codex", "agy", "kiro")
 BINARIES = {"claude": ("claude",), "codex": ("codex",), "agy": ("agy",), "kiro": ("kiro-cli", "kiro")}
 # Words that mark a provider's small and fast family, best first. The newest version of the
 # first family the account lists is used, so a new release needs no change here.
-SMALL = {"claude": ("haiku",), "codex": ("luna", "nano", "mini"), "agy": ("flash-lite", "flash"),
+SMALL = {"claude": ("haiku",), "codex": ("luna", "nano", "mini"), "agy": ("flash-lite", "hydrogen", "flash"),
          "kiro": ("haiku", "luna", "flash-lite", "flash", "nano", "mini")}
 EFFORTS = ("minimal", "low", "medium", "high", "xhigh", "max")
 ANSI = re.compile(r"\x1b\[[0-9;?]*[A-Za-z]|\x1b\][^\x07]*\x07")
