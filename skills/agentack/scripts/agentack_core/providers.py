@@ -415,11 +415,13 @@ class Codex(Provider):
     name, label, vendor = "codex", "Codex", "openai"
     bins = ("codex",)
     conductor = True
-    tiers = {"S4": {"model": "gpt-6-astra", "effort": "high"},
-             "S3": {"model": "gpt-6-astra", "effort": "medium"},
-             "S2": {"model": "gpt-6.1-sol", "effort": "medium"},
+    # GPT-6.2 Astra and Sol (2026-11-17) on paid plans; the listing picks the newest Astra, Sol and
+    # Luna an account has, so an older one is still used where the newer is missing.
+    tiers = {"S4": {"model": "gpt-6.2-astra", "effort": "high"},
+             "S3": {"model": "gpt-6.2-astra", "effort": "medium"},
+             "S2": {"model": "gpt-6.2-sol", "effort": "medium"},
              "S1": {"model": "gpt-6-luna", "effort": "low"}}
-    stand_ins = {"S3": "gpt-6.1-sol"}
+    stand_ins = {"S3": "gpt-6.2-sol"}
     conductor_keywords = ("astra",)   # Sol counts only where it is the account's S3 (no Astra)
     ratings = {"decide": 5, "plan": 4, "review": 4, "visual": 4, "backend": 4, "frontend": 4,
                "test": 4, "mechanical": 3}
@@ -509,11 +511,13 @@ class Antigravity(Provider):
     # the plan has it. Build runs on Neon, else Argon, at medium effort (3.1 Pro left individual
     # plans in October 2026), mechanical work on Gemini 4 Hydrogen where listed, else 3.8 Flash,
     # and both tiers are rated as a last resort. Flash-Lite class models and the Orchestrator
-    # agents in `agy models` are never used.
-    tiers = {"S4": {"model": "gemini-4-argon", "effort": "high"},
-             "S3": {"model": "gemini-4-argon", "effort": "high"},
-             "S2": {"model": "gemini-4-argon", "effort": "medium"},
-             "S1": {"model": "gemini-3.8-flash", "effort": "medium"}}
+    # agents in `agy models` are never used. Argon and 3.8 Flash left personal plans on
+    # 2026-11-30, so the defaults (used when the listing cannot be read) are Carbon for S4, Neon
+    # for S2-S3 and Hydrogen for S1.
+    tiers = {"S4": {"model": "gemini-4-carbon", "effort": "high"},
+             "S3": {"model": "gemini-4-neon", "effort": "high"},
+             "S2": {"model": "gemini-4-neon", "effort": "medium"},
+             "S1": {"model": "gemini-4-hydrogen", "effort": "medium"}}
     match = {"S4": (("karbon",), ("carbon",), ("neon",), ("argon",)),
              "S3": (("neon",), ("argon",), ("3.1-pro",)),
              # build runs on Neon or Argon at medium; a Pro or Flash stand-in gets the high-effort variant

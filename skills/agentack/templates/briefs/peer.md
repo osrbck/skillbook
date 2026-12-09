@@ -1,6 +1,6 @@
 # Brief · decider
 
-<!-- Style: peer. For the strongest model (Fable, GPT-6 Astra, Gemini 4 Argon). Its time is the
+<!-- Style: peer. For the strongest model (Fable, GPT-6.2 Astra, Gemini 4 Carbon). Its time is the
      expensive part: hand it the open question and the evidence already gathered, as you would to
      a senior colleague. No steps, no exploration chores, nothing it could have been spared. -->
 

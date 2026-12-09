@@ -5,6 +5,11 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) · [Semantic Ve
 ## [Unreleased]
 
 ### Changed
+- Antigravity's defaults are Gemini 4 Carbon (`top`), Neon (`deep`) and Hydrogen (`fast`):
+  Gemini 4 Argon and 3.8 Flash left personal plans on 2026-11-30 and `agy` refuses them. The
+  `fast` tier now finds Hydrogen in the listing; it found no model once Flash was gone
+- Codex defaults to GPT-6.2 Astra (`top`, `deep`) and GPT-6.2 Sol (`fast`), released 2026-11-17
+  for paid plans; the listing still picks the newest Astra and Sol an account has
 - Antigravity's `top` and `deep` tiers use Gemini 4 Neon where `agy models` lists it, ahead of
   Argon (Karbon still comes first for `top`); Kiro's `top` tier also takes Neon before Argon
 

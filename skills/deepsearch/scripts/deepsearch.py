@@ -85,19 +85,20 @@ PROVIDERS: Dict[str, dict] = {
     },
     "codex": {
         "label": "Codex", "bins": ("codex",), "sign_in": "codex login",
-        "tiers": {"top": {"model": "gpt-6-astra", "effort": "high"},
-                  "deep": {"model": "gpt-6-astra", "effort": "medium"},
-                  "fast": {"model": "gpt-6.1-sol", "effort": "medium"}},
+        "tiers": {"top": {"model": "gpt-6.2-astra", "effort": "high"},
+                  "deep": {"model": "gpt-6.2-astra", "effort": "medium"},
+                  "fast": {"model": "gpt-6.2-sol", "effort": "medium"}},
         "match": {"top": (("astra",),), "deep": (("astra",), ("sol",)), "fast": (("sol",), ("terra",))},
     },
     "agy": {
         "label": "Antigravity", "bins": ("agy",), "sign_in": "run `agy` once and sign in",
-        "tiers": {"top": {"model": "gemini-4-argon", "effort": "high"},
-                  "deep": {"model": "gemini-4-argon", "effort": "medium"},
-                  "fast": {"model": "gemini-3.8-flash", "effort": "high"}},
+        # Argon and 3.8 Flash left personal plans on 2026-11-30; Hydrogen is Gemini 4's fast model
+        "tiers": {"top": {"model": "gemini-4-carbon", "effort": "high"},
+                  "deep": {"model": "gemini-4-neon", "effort": "medium"},
+                  "fast": {"model": "gemini-4-hydrogen", "effort": "high"}},
         "match": {"top": (("karbon",), ("carbon",), ("neon",), ("argon",)),
                   "deep": (("neon",), ("argon",), ("3.1-pro",)),
-                  "fast": (("3.1-pro",), ("flash",))},
+                  "fast": (("3.1-pro",), ("hydrogen",), ("flash",))},
         "never": ("lite", "orchestrator"),
     },
     "kiro": {

@@ -5,6 +5,15 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) · [Semantic Ve
 ## [Unreleased]
 
 ### Changed
+- Antigravity's default models, used when `agy models` cannot be read, are Gemini 4 Carbon (S4),
+  Neon (S2, S3) and Hydrogen (S1). Gemini 4 Argon and 3.8 Flash left personal plans on 2026-11-30 and
+  `agy` now refuses them; a listing that still has Argon is matched as before
+- Codex defaults to GPT-6.2 Astra (S3, S4) and GPT-6.2 Sol (S2, and S3 where there is no
+  Astra), released 2026-11-17 for paid plans. The listing still picks the newest Astra, Sol and
+  Luna an account has, so GPT-6 Astra and 6.1 Sol serve where 6.2 is missing
+- The tier tables, briefing styles, `strengths.md` and the crew diagram name the current models:
+  Gemini 4 Carbon (written Karbon before), Neon and Hydrogen; GPT-6.2 Astra and Sol. Ratings are
+  unchanged and say which models their evidence was gathered on
 - Antigravity uses Gemini 4 Neon where `agy models` lists it: S2 (medium effort), S3 and S4
   (high). Karbon still takes S4 where an account has it, and Argon stays the fallback. The
   Orchestrator entries in the listing are never picked, and Neon counts as a conducting model

@@ -54,7 +54,10 @@ Each one below names what it rests on. "Inferred" means there is no direct bench
 - frontend 4, visual 4: Fable is second in the Frontend Code Arena; build work runs on Sonnet.
 - mechanical 4: Haiku 5.5 is the strongest small model on agentic work (Terminal-Bench 4.0 39.2%).
 
-**Codex** (GPT-6 Astra · GPT-6.1 Sol · GPT-6 Luna)
+**Codex** (GPT-6.2 Astra · GPT-6.2 Sol · GPT-6 Luna)
+- GPT-6.2 Astra and Sol (2026-11-17) replace GPT-6 Astra and 6.1 Sol where an account lists them.
+  The ratings below rest on the earlier models' evidence and are not raised until 6.2 has
+  independent numbers.
 - decide 5: Astra is level with the other frontier models on the intelligence index and leads
   FrontierSWE 2.
 - plan 4, review 4: Astra plans and reviews (Sol only where an account has no Astra). It matches
@@ -66,24 +69,27 @@ Each one below names what it rests on. "Inferred" means there is no direct bench
 - mechanical 3: Luna is cheap and scores well on DeepSWE (66.6%) but low on Terminal-Bench 4.0
   (16.4%): fine for rule-following batches, not for open-ended loops.
 
-**Antigravity** (Gemini 4 Karbon · Neon · Argon · Hydrogen · 3.8 Flash)
+**Antigravity** (Gemini 4 Carbon · Neon · Hydrogen)
+- Argon and 3.8 Flash left personal plans on 2026-11-30. The evidence below was gathered on
+  them; Neon and Hydrogen took their seats and the ratings are unchanged until they are reviewed.
 - visual 5: native image, video and PDF input; Argon places near the top of SWE-bench Multimodal.
 - decide 4, plan 4, review 4: Argon leads several reasoning and analysis boards (Vals index,
   DeepSWE 77.9%) and handles very long inputs well. Review is inferred from that.
 - backend 2, frontend 2, test 2: Argon trails on terminal agent loops (Terminal-Bench 4.0 57%
   against 66–71% for Claude), reviewers find the Antigravity harness behind Claude Code and
-  Codex. The build tier runs on Argon at medium effort. 3.1 Pro (SWE-bench Pro 46%) is used
-  only where an account lacks Argon. The ratings were not raised for this change.
-- mechanical 2: 3.8 Flash scores 19% on Terminal-Bench 4.0. Gemini 4 Hydrogen, used where
+  Codex. The build tier now runs on Neon at medium effort. The ratings were not raised for this
+  change.
+- mechanical 2: 3.8 Flash scored 19% on Terminal-Bench 4.0. Gemini 4 Hydrogen, used where
   listed, has no independent benchmark yet. It answered a small read-and-compute check correctly
   and faster than 3.8 Flash on 2026-11-16, so the rating stays at 2 until one appears.
 - Flash-Lite class models are never used.
-- Neon (2026-11-18) takes S2 to S3, and S4 where there is no Karbon. It leads the Artificial
+- Neon (2026-11-18) takes S2 to S3, and S4 where there is no Carbon. It leads the Artificial
   Analysis Coding Agent Index (run through the Antigravity CLI) and scores 65.2% on
   Terminal-Bench 4.1. The ratings above are not raised yet: they wait for a second independent
   review of the Antigravity harness.
-- Karbon (also written Carbon) is limited to selected partners at the time of review. Where an
-  account has it, it takes the S4 seat.
+- Carbon (earlier written Karbon) was limited to selected partners at the time of review; `agy
+  models` listed it on a paid personal plan on 2026-12-09. Where an account has it, it takes the
+  S4 seat.
 
 **Cursor, Kiro:** 3 throughout. Composer and the Auto routers have no comparable public numbers;
 rate them yourself after some use.

@@ -163,6 +163,21 @@ class SetupTest(Base):
         self.assertFalse(any("orchestrator" in (r["primary"] or "") for r in d["roster"]),
                          "the Orchestrator agents are never used")
 
+    def test_agy_defaults_are_models_personal_plans_still_have(self):
+        sys.path.insert(0, str(SCRIPT.parent))
+        from agentack_core.providers import Antigravity
+        models = {t: spec["model"] for t, spec in Antigravity.tiers.items()}
+        self.assertEqual(models, {"S4": "gemini-4-carbon", "S3": "gemini-4-neon", "S2": "gemini-4-neon",
+                                  "S1": "gemini-4-hydrogen"}, "Argon and 3.8 Flash left on 2026-11-30")
+
+    def test_codex_uses_gpt_6_2_where_listed(self):
+        env = {"FAKE_CODEX_MODELS": "gpt-6-astra,gpt-6.2-astra,gpt-6.1-sol,gpt-6.2-sol,gpt-6-luna,gpt-5.6-luna"}
+        code, d = self.run_cli("setup", "--providers", "codex", env=env)
+        self.assertEqual(self.primary(d, "decider"), "codex:gpt-6.2-astra@high")
+        self.assertEqual(self.primary(d, "architect"), "codex:gpt-6.2-astra@medium")
+        self.assertEqual(self.primary(d, "qa"), "codex:gpt-6.2-sol@medium")
+        self.assertEqual(self.primary(d, "scout"), "codex:gpt-6-luna@low", "the newest Luna")
+
     def test_agy_karbon_still_decides_over_neon(self):
         env = {"FAKE_AGY_MODELS": "gemini-4-karbon-high," + self.NEON}
         code, d = self.run_cli("setup", "--providers", "agy", env=env)
@@ -436,7 +451,7 @@ class MissingModelTest(Base):
         self.assertEqual(self.chain(d, "decider"), ["claude:fable", "codex:gpt-6-astra@high"])
         self.assertEqual(self.chain(d, "architect"), ["claude:opus", "codex:gpt-6-astra@medium"])
         self.assertEqual(self.chain(d, "backend")[-1], "agy:gemini-3.8-flash-high", "build falls to Flash, last")
-        self.assertTrue(any("gemini-4-argon (S4) is not available" in n for n in d["notes"]))
+        self.assertTrue(any("gemini-4-carbon (S4) is not available" in n for n in d["notes"]))
 
     def test_verify_heals_a_roster_saved_with_a_model_the_listing_lacks(self):
         self.setup_providers("claude,agy")                      # saved while Argon was listed

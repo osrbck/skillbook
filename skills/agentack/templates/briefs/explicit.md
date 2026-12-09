@@ -1,6 +1,6 @@
 # Brief · <role>
 
-<!-- Style: explicit. For models that follow instructions literally (GPT-6.1 Sol, "auto" routers).
+<!-- Style: explicit. For models that follow instructions literally (GPT-6.2 Sol, "auto" routers).
      Spell out every step in order. Leave nothing implicit: no "as usual", no "similar to X". -->
 
 **Task:** <one sentence>

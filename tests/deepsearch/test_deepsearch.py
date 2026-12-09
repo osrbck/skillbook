@@ -116,11 +116,23 @@ class Roster(Base):
         self.assertEqual(agy["top"], {"model": "gemini-4-neon-high"})
         self.assertEqual(agy["deep"], {"model": "gemini-4-neon-medium"}, "never an Orchestrator agent")
 
+    def test_newest_codex_and_gemini_4_models_win(self):
+        env = {"FAKE_CODEX_MODELS": "gpt-6-astra,gpt-6.2-astra,gpt-6.1-sol,gpt-6.2-sol,gpt-6-luna",
+               "FAKE_AGY_MODELS": "gemini-4-carbon-high,gemini-4-neon-high,gemini-4-neon-medium,"
+                                  "gemini-4-hydrogen-high,gemini-4-hydrogen-low,gemini-pro-orchestrator-argon"}
+        code, d = self.run_cli("detect", env=env)
+        tiers = {p["name"]: p["tiers"] for p in d["providers"]}
+        self.assertEqual(tiers["codex"]["top"]["model"], "gpt-6.2-astra")
+        self.assertEqual(tiers["codex"]["fast"]["model"], "gpt-6.2-sol")
+        self.assertEqual(tiers["agy"], {"top": {"model": "gemini-4-carbon-high"},
+                                        "deep": {"model": "gemini-4-neon-medium"},
+                                        "fast": {"model": "gemini-4-hydrogen-high"}}, "Hydrogen once Flash is gone")
+
     def test_a_missing_model_is_dropped_and_a_smaller_one_stands_in_with_full_effort(self):
         code, d = self.run_cli("detect", env={"FAKE_CODEX_MODELS": "gpt-6.1-sol,gpt-6-luna"})
         codex = next(p for p in d["providers"] if p["name"] == "codex")
         self.assertIsNone(codex["tiers"]["top"])
-        self.assertEqual(codex["unavailable"], {"top": "gpt-6-astra"})
+        self.assertEqual(codex["unavailable"], {"top": "gpt-6.2-astra"})
         self.assertEqual(codex["tiers"]["deep"], {"model": "gpt-6.1-sol", "effort": "high"})
 
     def test_reviewer_is_the_first_providers_top_model_and_the_panel_another_vendor(self):

@@ -1,6 +1,6 @@
 # Brief · <role>
 
-<!-- Style: rules. For mechanical-class models (Haiku, GPT-6 Luna, Gemini 3.8 Flash). An exact rule set
+<!-- Style: rules. For mechanical-class models (Haiku, GPT-6 Luna, Gemini 4 Hydrogen). An exact rule set
      with input/output examples, a small batch, and a result the conductor can spot-check.
      Keep one brief to about 10 files or 25 items; split bigger jobs into several briefs. -->
 
