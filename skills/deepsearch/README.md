@@ -88,11 +88,12 @@ research/2026-11-13-is-sodium-ion-ready-to-replace-lfp-in-grid-storage/
 
 ## Install
 
-Requirements: Python 3.8+, and one of Claude Code, Codex, Antigravity or Kiro to call it from
+Requirements: one of Claude Code, Codex, Antigravity or Kiro to call it from
 (desktop app, IDE or CLI). The team runs through the provider CLIs in the background (`claude`,
 `codex`, `agy`, `kiro-cli`): each one only has to be installed and signed in. With none
 installed, the session you called plays every role itself, one after another: it still works,
-but the researchers are no longer independent. macOS, Linux and WSL.
+but the researchers are no longer independent. No Python or other runtime: the helper is part
+of the skillbook program. macOS, Linux and Windows, x86-64 and arm64.
 
 ```bash
 npx @osrbck/skillbook install deepsearch
@@ -140,7 +141,7 @@ Ask in plain words, at any time:
 Behind that are `setup` flags you can also run by hand:
 
 ```bash
-R="python3 ~/.claude/skills/deepsearch/scripts/deepsearch.py"
+R="$HOME/.skillbook/bin/skillbook deepsearch"
 $R setup --providers claude,codex,agy,kiro        # which providers, in order of preference
 $R setup --model kiro:top=claude-opus-5.5         # a model for a tier: fast | deep | top  (add @effort)
 $R setup --role reviewer=codex,claude             # who reviews, in order

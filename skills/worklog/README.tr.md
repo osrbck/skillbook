@@ -26,7 +26,7 @@ Toplam ≈5s 40dk · 6 commit · Claude Code, Codex, Kiro
 ```
 /worklog <aralık>
    │
-   ├─ 1. toplayıcı (Python, sadece standart kütüphane, salt-okur)
+   ├─ 1. toplayıcı (skillbook programının parçası, salt-okur)
    │     adapter'lar ── claude · codex · agy · kiro · opencode
    │     → ortak model: proje, branch, senin istekler, düzenlenen dosyalar, önemli komutlar,
    │       ajanın son cevabı, aktivite zaman damgaları
@@ -35,8 +35,14 @@ Toplam ≈5s 40dk · 6 commit · Claude Code, Codex, Kiro
    │
    ├─ 2. git: bulunan her repoda aynı aralıktaki kendi commit'lerin (tüm branch'ler)
    │
-   └─ 3. ajan raporu bu kısa JSON özetinden yazar
+   └─ 3. sağlayıcının en küçük güncel modeli raporu bu kısa özetten yazar: proje başına bir
+         soru, yan yana sorulur; ajanın yalnızca yazdırır
 ```
+
+- **Ucuz.** Bir özeti toparlamak, çalıştığın modeli gerektirmez. worklog bu işi `gitcommit` gibi
+  sağlayıcının küçük modeline verir (Claude Haiku, GPT Luna, Gemini Hydrogen ya da Flash-Lite,
+  Kiro'da listedeki en ucuzu), sağlayıcının kendi CLI'ı üzerinden. O model kullanılamazsa ajanın
+  raporu aynı özet ve kurallarla kendisi yazar.
 
 - **Yapıldı mı, konuşuldu mu?** Durumu commit'ler ve değişen dosyalar belirler: ✅ tamamlandı,
   🔄 devam ediyor, 🔍 araştırma/analiz.
@@ -60,8 +66,9 @@ Kurulu olmayan araçlar atlanır. Konumlar ayarlardan değiştirilebilir; `CLAUD
 
 ## Kurulum
 
-Gereksinimler: Python 3.8+, git ve içinde çalıştırmak için Claude Code, Codex, Antigravity ya da
-Kiro'dan biri (masaüstü uygulaması, IDE ya da CLI). macOS, Linux ve WSL.
+Gereksinimler: git ve içinde çalıştırmak için Claude Code, Codex, Antigravity ya da Kiro'dan biri
+(masaüstü uygulaması, IDE ya da CLI). Python ya da başka bir çalışma ortamı gerekmez: yardımcı
+skillbook programının parçasıdır. macOS, Linux ve Windows; x86-64 ve arm64.
 
 ```bash
 npx @osrbck/skillbook install worklog
@@ -78,7 +85,7 @@ Node'suz Windows için ve ajan seçmek için (`--claude`, `--codex`, `--agy`, `-
 
 Güncelleme için [Güncelleme](../../README.tr.md#güncelleme) bölümüne bak; kaldırmak için
 `~/.skillbook/bin/skillbook uninstall worklog`. Bu makinede hangi oturum kaynaklarının bulunduğunu
-`worklog.py --doctor` gösterir.
+`skillbook worklog --doctor` gösterir.
 
 ## Kullanım
 
@@ -95,10 +102,13 @@ Güncelleme için [Güncelleme](../../README.tr.md#güncelleme) bölümüne bak;
 ## Gizlilik
 
 - Toplayıcı dosyaları sadece **okur** ve salt-okur `git log` çalıştırır. Ağa hiçbir istek atmaz.
-- Ham sohbet dökümleri modele gitmez. Ajan kısa bir özet görür: istekler (280 karakterle sınırlı),
+- Ham sohbet dökümleri modele gitmez. Model kısa bir özet görür: istekler (280 karakterle sınırlı),
   dosya yolları, önemli komutlar ve ajanın son cevabı. Bilinen gizli bilgi formatları (API anahtarı,
   token, JWT, özel anahtar, `PASSWORD=` tarzı atamalar, URL içindeki kimlik bilgileri) maskelenir.
-- Bu özet ajanla yaptığın sohbetin parçasıdır. Hassas projeleri `exclude_projects` ile dışarıda bırak.
+- Bu özet, içinde çalıştığın sağlayıcının küçük modeline, o sağlayıcının kendi CLI'ı ve senin
+  oturumunla gönderilir; yani o sağlayıcı sohbetlerini nereye gönderiyorsa oraya gider. Hassas
+  projeleri `exclude_projects` ile dışarıda bırak.
+- Yardımcının sorduğu sorular sonraki raporlarda iş olarak sayılmaz.
 
 ## Ayarlar
 

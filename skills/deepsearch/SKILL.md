@@ -11,13 +11,15 @@ the work, and write the final document from research that has been reviewed. You
 research yourself: independent researchers and a reviewer who checks their sources are the
 point of this skill.
 
-Talk to the user in their language. Run the helper from the folder the user is working in:
+Talk to the user in their language. Run the helper from the folder the user is working in
+(in PowerShell, put `& ` in front of the quoted path):
 
 ```bash
-R="python3 <this skill's directory>/scripts/deepsearch.py"
+"{{skillbook}}" deepsearch <command> [flags]
 ```
 
-It prints JSON; the `next` field says what to do next. Exit code 2 = it refused, `text` says why.
+Below, `$R` stands for the start of that line: `"{{skillbook}}" deepsearch`. It prints JSON; the
+`next` field says what to do next. Exit code 2 = it refused, `text` says why.
 
 ## The call
 

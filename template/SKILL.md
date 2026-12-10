@@ -15,7 +15,7 @@ Short statement of the goal and what a good result looks like.
 ## Steps
 
 1. First step. Name the exact command or file when there is one,
-   e.g. `python3 scripts/example.py --help`.
+   e.g. `"{{skillbook}}" my-skill --help`.
 2. Next step.
 3. How to check the result before handing it back.
 

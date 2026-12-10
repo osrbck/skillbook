@@ -5,6 +5,20 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) · [Semantic Ve
 ## [Unreleased]
 
 ### Changed
+- The helper is rewritten in Go and is part of the skillbook program (`skillbook agentack …`).
+  Agentack no longer needs Python and runs on Windows as well as macOS and Linux. Commands,
+  options, JSON and the files under `.agentack/` and in the config folder are the same, so an
+  existing setup keeps working: about 70 commands gave the same output in both versions before
+  the Python was retired, and all 85 tests were moved to `internal/agentack`
+- The status line hook calls the program (`skillbook agentack statusline`). A hook that still
+  points at `agentack.py` no longer measures usage: `skillbook install` says so, and
+  `skillbook agentack hook install` replaces it
+- `hook install` and `hook remove` refuse to touch a `settings.json` they cannot read (comments,
+  a trailing comma) instead of overwriting it
+- `worktree apply` brings changes back byte for byte; it used to turn CRLF into LF
+- A failure inside a background run is recorded as `error` in the run instead of leaving it
+  `running`
+- `detect` and `doctor` no longer report a Python version
 - Antigravity's default models, used when `agy models` cannot be read, are Gemini 4 Carbon (S4),
   Neon (S2, S3) and Hydrogen (S1). Gemini 4 Argon and 3.8 Flash left personal plans on 2026-11-30 and
   `agy` now refuses them; a listing that still has Argon is matched as before

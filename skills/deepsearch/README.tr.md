@@ -89,11 +89,12 @@ research/2026-11-13-sodyum-iyon-sebeke-depolamada-lfp-nin-yerini-almaya/
 
 ## Kurulum
 
-Gereksinimler: Python 3.8+ ve çağırmak için Claude Code, Codex, Antigravity ya da Kiro'dan biri
+Gereksinimler: çağırmak için Claude Code, Codex, Antigravity ya da Kiro'dan biri
 (masaüstü uygulaması, IDE ya da CLI). Ekip arka planda sağlayıcıların CLI'ları üzerinden çalışır
 (`claude`, `codex`, `agy`, `kiro-cli`): her birinin kurulu ve giriş yapılmış olması yeterli.
 Hiçbiri kurulu değilse çağırdığın oturum bütün rolleri sırayla kendisi oynar: yine çalışır, ama
-araştırmacılar artık birbirinden bağımsız olmaz. macOS, Linux ve WSL.
+araştırmacılar artık birbirinden bağımsız olmaz. Python ya da başka bir çalışma ortamı gerekmez:
+yardımcı skillbook programının parçasıdır. macOS, Linux ve Windows; x86-64 ve arm64.
 
 ```bash
 npx @osrbck/skillbook install deepsearch
@@ -141,7 +142,7 @@ Setup yapmadan da çalışır: bulduğu CLI'ları varsayılan kadroyla kullanır
 Arkasında elle de çalıştırabileceğin `setup` bayrakları var:
 
 ```bash
-R="python3 ~/.claude/skills/deepsearch/scripts/deepsearch.py"
+R="$HOME/.skillbook/bin/skillbook deepsearch"
 $R setup --providers claude,codex,agy,kiro        # hangi sağlayıcılar, tercih sırasıyla
 $R setup --model kiro:top=claude-opus-5.5         # bir kademenin modeli: fast | deep | top  (@efor eklenebilir)
 $R setup --role reviewer=codex,claude             # kim inceler, sırayla

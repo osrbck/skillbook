@@ -16,7 +16,7 @@ jobs:
       - run: python3 scripts/validate.py
 
   go:
-    # The skillbook binary: the installer and the helpers that have been moved into it.
+    # The skillbook binary: the installer and every skill's helper.
     name: go (${{ matrix.os }})
     runs-on: ${{ matrix.os }}
     strategy:
@@ -77,34 +77,8 @@ jobs:
           # an installed skill calls the installed binary, and that binary answers
           bin="$(sed -n 's/^"\(.*\)" gitcommit run .*/\1/p' "$home/.claude/skills/gitcommit/SKILL.md")"
           "$bin" gitcommit --version
+          "$bin" worklog --doctor
+          "$bin" deepsearch detect
+          "$bin" agentack detect
           "$bin" uninstall
           test ! -e "$home/.claude/skills/gitcommit"
-
-  tests:
-    name: tests (${{ matrix.os }}, ${{ matrix.python }})
-    runs-on: ${{ matrix.os }}
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          # 3.8 is the oldest Python the skills promise; newer runner images no longer carry it.
-          - os: ubuntu-24.04
-            python: "3.8"
-          - os: ubuntu-latest
-            python: "3.12"
-          - os: macos-latest
-            python: "3.12"
-    steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-python@v7
-        with:
-          python-version: ${{ matrix.python }}
-      - name: run every skill's tests
-        run: |
-          status=0
-          for d in tests/*/; do
-            echo "::group::$d"
-            python -m unittest discover -s "$d" -v || status=1
-            echo "::endgroup::"
-          done
-          exit $status

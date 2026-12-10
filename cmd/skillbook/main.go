@@ -1,6 +1,6 @@
 // skillbook is one program for every skill in this repository: it installs them for Claude
-// Code, Codex, Antigravity and Kiro, and it is the helper they call while they work. It has no
-// dependency beyond what the skills themselves drive (git, the agents' own CLIs).
+// Code, Codex, Antigravity and Kiro, and it is the helper they call while they work. Nothing has
+// to be installed for it beyond what the skills themselves drive (git, the agents' own CLIs).
 package main
 
 import (
@@ -9,8 +9,11 @@ import (
 	"os"
 
 	"github.com/osrbck/skillbook"
+	"github.com/osrbck/skillbook/internal/agentack"
+	"github.com/osrbck/skillbook/internal/deepsearch"
 	"github.com/osrbck/skillbook/internal/gitcommit"
 	"github.com/osrbck/skillbook/internal/installer"
+	"github.com/osrbck/skillbook/internal/worklog"
 )
 
 // version is set at build time (-ldflags "-X main.version=v1.2.3").
@@ -26,7 +29,10 @@ const usage = `skillbook: skills for AI coding agents, in one program
   agents: --claude --codex --agy --kiro --all   (default: the agents this machine has)
 
 Helpers the installed skills call:
+  skillbook agentack <command> ...
   skillbook gitcommit <command> ...
+  skillbook worklog report <range> ...
+  skillbook deepsearch <command> ...
 `
 
 func main() {
@@ -45,6 +51,12 @@ func run(args []string) int {
 	switch name, rest := args[0], args[1:]; name {
 	case "gitcommit":
 		return gitcommit.Main(rest, os.Stdin, os.Stdout, os.Stderr)
+	case "agentack":
+		return agentack.Main(rest, os.Stdin, os.Stdout, os.Stderr)
+	case "deepsearch":
+		return deepsearch.Main(rest, os.Stdin, os.Stdout, os.Stderr)
+	case "worklog":
+		return worklog.Main(rest, os.Stdin, os.Stdout, os.Stderr)
 	case "list", "install", "uninstall":
 		env, err := machine()
 		if err != nil {

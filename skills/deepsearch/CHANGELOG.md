@@ -5,6 +5,17 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) · [Semantic Ve
 ## [Unreleased]
 
 ### Changed
+- The helper is rewritten in Go and is part of the skillbook program (`skillbook deepsearch …`).
+  The skill no longer needs Python and runs on Windows as well as macOS and Linux. Commands,
+  flags, JSON and the files of a run are the same: the old Python tests passed against the new
+  program, and about 110 commands gave byte-identical output in both, before the Python was
+  retired. The tests now live in `internal/deepsearch`
+- Role files are read from the installed skill folder; the program carries a copy for a machine
+  where that folder is missing
+- On Windows Antigravity always gets its prompt as a file, never as a command line argument
+- A CLI that has exited but left a helper holding its output is given 10 seconds, then its
+  answer is used; it used to be lost at the timeout
+- Long options can no longer be shortened (`--dir` for `--direction`)
 - Antigravity's defaults are Gemini 4 Carbon (`top`), Neon (`deep`) and Hydrogen (`fast`):
   Gemini 4 Argon and 3.8 Flash left personal plans on 2026-11-30 and `agy` refuses them. The
   `fast` tier now finds Hydrogen in the listing; it found no model once Flash was gone

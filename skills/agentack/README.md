@@ -223,7 +223,7 @@ the conductor moves it up a path. Details: [`sizing.md`](skills/agentack/referen
 /agentack → conductor (your Claude Code, Codex, Antigravity or Kiro session)
                │  project profile → measure → size → path → gates
                ▼
-            agentack.py dispatch ── role → unit → tier → provider + model
+            skillbook agentack dispatch ── role → unit → tier → provider + model
                ├─ claude -p · codex exec · agy -p · agent -p · kiro-cli chat --no-interactive
                └─ in Claude Code, Claude workers run as native subagents
 ```
@@ -233,7 +233,8 @@ the conductor moves it up a path. Details: [`sizing.md`](skills/agentack/referen
   conventions; a reviewer: the map and the review checks), and never commit.
 - Read-only roles are enforced by the CLI where possible and verified with `git status` after every run.
 - Runs, logs and briefs live in `<project>/.agentack/` (git-ignored automatically).
-- The helper is plain Python with no dependencies. It talks only to the agent CLIs on your machine.
+- The helper is part of the skillbook program: no Python or other runtime to install. It talks
+  only to the agent CLIs on your machine.
 - `.agentack.json` also lets a project restrict providers: `{"allowed_providers": ["claude"]}`.
   It cannot change anything else about your machine: other settings in it are ignored.
 
@@ -249,7 +250,7 @@ code is never edited, and breaking changes need a new version and your approval.
 - **Providers:** at least one of Claude Code, Codex, Antigravity (`agy`), Cursor CLI, Kiro CLI.
   A CLI only has to be installed and signed in. You do not have to work in it: call `/agentack`
   from the desktop app or the IDE, and the workers run through the CLIs in the background.
-- Python 3.8+ and git, on macOS, Linux or WSL. Your project in a git repository.
+- git, and your project in a git repository. macOS, Linux and Windows, x86-64 and arm64.
 
 Update by running the install command again; remove with `~/.skillbook/bin/skillbook uninstall agentack`.
 
@@ -284,18 +285,17 @@ skillbook/
 ├── install.sh, install.ps1   # download the skillbook program, which installs the skill
 ├── npm/                      # the npm package: a launcher for the same program
 ├── internal/installer/       # the installer; agentack.go cleans up after 0.1 and the previews
+├── internal/agentack/        # the helper (Go) and its end-to-end tests against fake agent CLIs
 ├── skills/agentack/
 │   ├── SKILL.md              # the conductor
 │   ├── roles/                # 10 provider- and stack-neutral role prompts
 │   ├── references/           # sizing, providers, strengths, contracts, stacks, architecture/
-│   ├── templates/            # plan, backend design, design note, ADR, briefs per model style
-│   ├── scripts/              # agentack.py + agentack_core
-├── docs/agentack/            # diagrams
-└── tests/agentack/           # end-to-end tests against fake agent CLIs
+│   └── templates/            # plan, backend design, design note, ADR, briefs per model style
+└── docs/agentack/            # diagrams
 ```
 
 ```bash
-python3 -m unittest discover -s tests/agentack -v   # from the skillbook root
+go test ./internal/agentack/      # from the skillbook root
 ```
 
 Contributions are welcome: see [CONTRIBUTING.md](CONTRIBUTING.md). Licensed under [MIT](../../LICENSE).

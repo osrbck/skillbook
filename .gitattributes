@@ -1,0 +1,4 @@
+# One line ending everywhere: the Go tools and the skills built into the program expect LF,
+# also in a Windows checkout.
+* text=auto eol=lf
+*.png binary

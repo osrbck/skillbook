@@ -29,7 +29,7 @@ Total ≈5h 40m · 6 commits · Claude Code, Codex, Kiro
 ```
 /worklog <range>
    │
-   ├─ 1. collector (Python, stdlib only, read-only)
+   ├─ 1. collector (part of the skillbook program, read-only)
    │     adapters ── claude · codex · agy · kiro · opencode
    │     → one model: project, branch, your requests, files edited, notable commands,
    │       final agent reply, activity timestamps
@@ -37,8 +37,14 @@ Total ≈5h 40m · 6 commits · Claude Code, Codex, Kiro
    │
    ├─ 2. git: your commits in each detected repo for the same range (all branches)
    │
-   └─ 3. the agent writes the report from that compact JSON digest
+   └─ 3. the smallest current model of your provider writes the report from that compact
+         digest, one question per project, asked side by side; your agent only prints it
 ```
+
+- **Cheap.** Summarising a digest does not need the model you work with. Like `gitcommit`,
+  worklog hands it to your provider's small model (Claude Haiku, GPT Luna, Gemini Hydrogen or
+  Flash-Lite, on Kiro the cheapest listed) through the provider's own CLI. If that model cannot
+  be used, your agent writes the report itself from the same digest and rules.
 
 - **Done vs. discussed.** Commits and changed files decide the status: ✅ done, 🔄 in progress,
   🔍 research/analysis.
@@ -63,8 +69,9 @@ and `CLAUDE_CONFIG_DIR`, `CODEX_HOME`, `KIRO_HOME` and `XDG_DATA_HOME` are honor
 
 ## Install
 
-Requirements: Python 3.8+, git, and one of Claude Code, Codex, Antigravity or Kiro to run it in
-(desktop app, IDE or CLI). macOS, Linux and WSL.
+Requirements: git, and one of Claude Code, Codex, Antigravity or Kiro to run it in (desktop
+app, IDE or CLI). No Python or other runtime: the helper is part of the skillbook program.
+macOS, Linux and Windows, x86-64 and arm64.
 
 ```bash
 npx @osrbck/skillbook install worklog
@@ -80,7 +87,7 @@ On Windows without Node, and to choose agents (`--claude`, `--codex`, `--agy`, `
 `--all`), see [Install](../../README.md#install).
 
 Update as in [Update](../../README.md#update); remove with `~/.skillbook/bin/skillbook uninstall worklog`.
-`worklog.py --doctor` (below) shows which session sources it finds on this machine.
+`skillbook worklog --doctor` (below) shows which session sources it finds on this machine.
 
 ## Usage
 
@@ -94,23 +101,26 @@ Update as in [Update](../../README.md#update); remove with `~/.skillbook/bin/ski
 /worklog this week table       Date | Project | Issue | Work item | Time | Status
 ```
 
-Natural language works in any language ("dün", "bu hafta", "son 3 gün"). The collector can also
-be run by hand:
+Natural language works in any language ("dün", "bu hafta", "son 3 gün"). The helper can also be
+run by hand:
 
 ```bash
-python3 ~/.claude/skills/worklog/scripts/worklog.py yesterday --pretty
-python3 ~/.claude/skills/worklog/scripts/worklog.py --doctor
+~/.skillbook/bin/skillbook worklog report yesterday --in claude   # the report, written by the small model
+~/.skillbook/bin/skillbook worklog yesterday --pretty             # the digest as JSON
+~/.skillbook/bin/skillbook worklog --doctor                       # which session sources were found
 ```
 
 ## Privacy
 
 - The collector only **reads** files and runs read-only `git log`. It makes no network requests.
-- Raw transcripts never reach the model. The agent sees a compact digest: your requests (cut to
+- Raw transcripts never reach a model. The model sees a compact digest: your requests (cut to
   280 characters), file paths, notable commands and the final agent reply, with known secret
   formats masked (API keys, tokens, JWTs, private keys, `PASSWORD=` style assignments,
   credentials in URLs).
-- That digest is part of your conversation with the agent, so it goes wherever that agent sends
-  its conversations. Leave sensitive projects out with `exclude_projects`.
+- That digest is sent to the small model of the provider you are running in, through that
+  provider's own CLI and your own login, so it goes wherever that provider sends its
+  conversations. Leave sensitive projects out with `exclude_projects`.
+- The questions the helper asks are not counted as work in later reports.
 
 ## Configuration
 
@@ -134,11 +144,11 @@ Optional. Create `~/.config/worklog/config.json`; every key is optional:
 
 ## Adding a tool
 
-Each tool is one file in `skills/worklog/scripts/worklog_core/adapters/` with a `locate()` and a
-`collect()` function that yields `Session` objects. See [CONTRIBUTING.md](CONTRIBUTING.md).
+Each tool is one file in `internal/worklog/` with a `locate` and a `collect` function that
+returns sessions. See [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ```bash
-python3 -m unittest discover -s tests -v
+go test ./internal/worklog/
 ```
 
 ## License

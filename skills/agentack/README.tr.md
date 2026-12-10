@@ -223,7 +223,7 @@ reddederse ya da çalışma sırasında reddedilirse) atlanır ve hatırlanır.
 /agentack → conductor (Claude Code, Codex, Antigravity ya da Kiro oturumun)
                │  proje profili → ölç → boyutlandır → yol → kapılar
                ▼
-            agentack.py dispatch ── rol → birim → seviye → sağlayıcı + model
+            skillbook agentack dispatch ── rol → birim → seviye → sağlayıcı + model
                ├─ claude -p · codex exec · agy -p · agent -p · kiro-cli chat --no-interactive
                └─ Claude Code'da Claude işçileri yerel alt ajan olarak çalışır
 ```
@@ -233,7 +233,8 @@ reddederse ya da çalışma sırasında reddedilirse) atlanır ve hatırlanır.
   stack alışkanlıkları; reviewer: projenin haritası ve review kontrolleri).
 - Salt-okur roller mümkün olan yerde CLI tarafından zorlanır, her çalıştırmadan sonra `git status` ile doğrulanır.
 - Çalıştırmalar, kayıtlar ve brief'ler `<proje>/.agentack/` altında durur (git'e girmez).
-- Yardımcı script saf Python'dır, bağımlılığı yoktur. Sadece bilgisayarındaki ajan CLI'larıyla konuşur.
+- Yardımcı skillbook programının parçasıdır: Python ya da başka bir çalışma ortamı kurmak
+  gerekmez. Sadece bilgisayarındaki ajan CLI'larıyla konuşur.
 - `.agentack.json` ile bir proje sağlayıcıları da kısıtlayabilir: `{"allowed_providers": ["claude"]}`.
   Bilgisayarınla ilgili başka hiçbir şeyi değiştiremez: içindeki diğer ayarlar yok sayılır.
 
@@ -250,7 +251,7 @@ kod elle düzenlenmez, kırıcı değişiklik yeni sürüm ve senin onayını is
 - **Sağlayıcılar:** Claude Code, Codex, Antigravity (`agy`), Cursor CLI, Kiro CLI'dan en az biri.
   CLI'ın kurulu ve giriş yapılmış olması yeterli. İçinde çalışman gerekmez: `/agentack`'i masaüstü
   uygulamasından ya da IDE'den çağırırsın, işçiler arka planda CLI'lar üzerinden çalışır.
-- Python 3.8+ ve git; macOS, Linux ya da WSL. Projen bir git reposu olmalı.
+- git; projen bir git reposu olmalı. macOS, Linux ve Windows; x86-64 ve arm64.
 
 Güncelleme: kurulum komutunu yeniden çalıştır · Kaldırma: `~/.skillbook/bin/skillbook uninstall agentack`.
 

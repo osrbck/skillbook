@@ -392,6 +392,7 @@ func (e Env) afterInstall(skill string) {
 	case "agentack":
 		e.retireAgentackV1()
 		e.retireAgentackPreview()
+		e.noteOldStatusLine()
 		say("")
 		say("Run: /agentack setup")
 	case "deepsearch":

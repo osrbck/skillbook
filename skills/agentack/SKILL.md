@@ -20,10 +20,11 @@ Agentack works with any stack and architecture. It does not assume one: `init` r
 
 Talk to the user in their language. Briefs and files for workers are written in English.
 
-Helper script (all commands print JSON unless noted):
+Helper (all commands print JSON unless noted). `$A` below stands for this command; write it out
+in full every time, quotes included (in PowerShell, put `& ` in front of the quoted path):
 
 ```bash
-A="python3 <this skill's directory>/scripts/agentack.py"
+"{{skillbook}}" agentack <command> [options]
 ```
 
 ## 0. Start of a call

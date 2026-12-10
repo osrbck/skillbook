@@ -12,32 +12,31 @@ Thanks for helping. The most useful contributions right now:
 
 ## Adding a provider
 
-Add a class to `skills/agentack/scripts/agentack_core/providers.py` and register it in `PROVIDERS`.
+The helper is Go, in `internal/agentack/`, built into the skillbook program
+(`skillbook agentack …`). Add a `provider` to the list in `providers.go` (what it is: name,
+label, vendor, the executable names in `bins`, a model per tier in `tiers`, ratings) and what
+differs about its CLI in `adapters.go`:
 
-```python
-class MyTool(Provider):
-    name, label, vendor = "mytool", "My Tool", "vendorname"
-    bins = ("mytool",)                       # executable names to look for
-    tiers = {"S4": None, "S3": {...}, "S2": {"model": "...", "effort": "medium"}, "S1": {...}}
+```go
+// the command line of one headless run and, when the prompt goes in on stdin, its text;
+// mode is "read" or "write"
+command func(binary string, spec *Obj, mode, prompt, cwd, outFile string) ([]string, *string)
 
-    def command(self, binary, spec, mode, prompt, cwd, out_file):
-        """Return (argv, stdin_text_or_None) for one headless run. mode is "read" or "write"."""
-
-    def final(self, stdout, out_file):
-        """Return (final_message, provider_reported_error)."""
+// the final message of a run, and whether the provider itself reported an error
+final func(stdout, outFile string) (string, bool)
 ```
 
-Optional: `list_models()` + `match` to resolve model slugs from the CLI's own listing,
-`limit_probe()` to measure usage, `auth()` for a sign-in hint.
+Optional: `listModels` + `match` to resolve model slugs from the CLI's own listing,
+`limitProbe` to measure usage, `auth` for a sign-in hint.
 
 Rules:
 
 - **Headless and non-interactive.** A run must never wait for input.
-- **Read-only when asked.** Use the CLI's own switch if it has one and set
-  `read_only_enforced = True`; every read-only run is checked with `git status` either way.
+- **Read-only when asked.** Use the CLI's own switch if it has one and say so in the provider;
+  every read-only run is checked with `git status` either way.
 - **`vendor` is the model family** used for the reviewer-independence rule.
-- **No "auto" in gate roles.** If the only model is a router, leave S3/S4 as `None`.
-- Add the provider to `tests/agentack/fakecli.py` and cover: a normal run, a usage-limit error, read-only mode.
+- **No "auto" in gate roles.** If the only model is a router, leave S3/S4 empty.
+- Add the provider to `internal/agentack/fake_test.go` and cover: a normal run, a usage-limit error, read-only mode.
 
 ## Guidelines
 
@@ -45,9 +44,10 @@ Rules:
   contract gate, or weaken the review gate, need a strong reason.
 - **Keep the skill generic.** Project-specific rules belong in the project guide.
 - **Prefer measurable rules** ("more than 5 files") over vague ones ("complex tasks").
-- The helper stays standard-library-only and makes no network calls.
+- The helper stays standard-library-only and makes no network calls. Windows counts: build paths
+  with `filepath` and keep what differs per system in the `*_unix.go` and `*_windows.go` files.
 - Update `skills/agentack/CHANGELOG.md` under "Unreleased".
 
 ```bash
-python3 -m unittest discover -s tests/agentack -v   # from the skillbook root
+go test ./internal/agentack/      # from the skillbook root
 ```

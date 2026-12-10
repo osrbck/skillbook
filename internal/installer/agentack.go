@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"strings"
 	"time"
 )
 
@@ -56,4 +57,17 @@ func (e Env) retireAgentackPreview() {
 		}
 		os.RemoveAll(old)
 	}
+}
+
+// noteOldStatusLine: a Claude Code status line set up by agentack's Python helper points at a
+// script this install has just removed. Changing the user's settings is `hook install`'s job,
+// so say how to run it.
+func (e Env) noteOldStatusLine() {
+	settings := filepath.Join(e.env("CLAUDE_CONFIG_DIR", filepath.Join(e.Home, ".claude")), "settings.json")
+	data, err := os.ReadFile(settings)
+	if err != nil || !strings.Contains(string(data), "agentack.py statusline") {
+		return
+	}
+	fmt.Fprintf(e.Stdout, "  note: your Claude Code status line still calls the old agentack.py, which is gone.\n"+
+		"        Point it at this program:  \"%s\" agentack hook install\n", filepath.ToSlash(e.BinPath()))
 }
