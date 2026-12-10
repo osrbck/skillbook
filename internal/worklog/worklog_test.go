@@ -816,6 +816,15 @@ func TestOwnQuestionsAreNotWork(t *testing.T) {
 	eq(t, section("- 🔍 looked", projectOut{Name: "p", ActiveMinutes: 20}), "### p · ≈20m\n- 🔍 looked")
 }
 
+func TestPatchFiles(t *testing.T) {
+	eq(t, patchFiles("*** Begin Patch\n*** Update File: src/a.ts\n*** Move to: src/b.ts\n*** End Patch"), []string{"src/a.ts", "src/b.ts"})
+	eq(t, patchFiles(`apply_patch("*** Begin Patch\n*** Add File: src/a.ts\n*** End Patch")`), []string{"src/a.ts"}, "inside a string")
+	eq(t, patchFiles("*** Add File: C:\\repo\\notes\\new.ts\n"), []string{`C:\repo\notes\new.ts`}, "a Windows path")
+	eq(t, patchFiles(`apply_patch("*** Delete File: C:\\repo\\notes\\old.ts\n*** End Patch")`), []string{`C:\repo\notes\old.ts`},
+		"a Windows path inside a string")
+	eq(t, len(patchFiles("no patch here")), 0)
+}
+
 func TestActiveMinutes(t *testing.T) {
 	base := time.Date(2026, 1, 1, 0, 0, 0, 0, time.UTC)
 	events := []time.Time{base, base.Add(10 * time.Minute), base.Add(20 * time.Minute), // a burst of 20 minutes

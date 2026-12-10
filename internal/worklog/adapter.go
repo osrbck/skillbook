@@ -194,23 +194,43 @@ func readObject(path string, st *stats) obj {
 	return o
 }
 
-var (
-	patchFile = regexp.MustCompile(`\*\*\* (?:Update|Add|Delete) File: ([^\r\n"\\]+)`)
-	patchMove = regexp.MustCompile(`\*\*\* Move to: ([^\r\n"\\]+)`)
-)
+var patchLine = regexp.MustCompile(`\*\*\* (?:Update File|Add File|Delete File|Move to): ([^\r\n"]+)`)
 
-// patchFiles are the files an apply_patch body names.
+// patchFiles are the files an apply_patch body names. The body is either the patch itself or
+// the patch inside a string of code, where a line ends in the two characters \n and a
+// backslash of a Windows path is written twice.
 func patchFiles(body string) []string {
 	if !strings.Contains(body, "*** ") {
 		return nil
 	}
 	var out []string
-	for _, re := range []*regexp.Regexp{patchFile, patchMove} {
-		for _, m := range re.FindAllStringSubmatch(body, -1) {
-			out = append(out, strings.TrimSpace(m[1]))
+	for _, m := range patchLine.FindAllStringSubmatchIndex(body, -1) {
+		name := body[m[2]:m[3]]
+		if inString := m[3] < len(body) && body[m[3]] == '"' || strings.Contains(name, `\n*** `); inString {
+			name = unescapedLine(name)
+		}
+		if name = strings.TrimSpace(name); name != "" {
+			out = append(out, name)
 		}
 	}
 	return out
+}
+
+// unescapedLine is the first line of a text taken from inside a string literal.
+func unescapedLine(text string) string {
+	var out strings.Builder
+	for i := 0; i < len(text); i++ {
+		if text[i] != '\\' || i+1 == len(text) {
+			out.WriteByte(text[i])
+			continue
+		}
+		i++
+		if text[i] == 'n' || text[i] == 'r' {
+			break
+		}
+		out.WriteByte(text[i])
+	}
+	return out.String()
 }
 
 func asString(v any) string {
