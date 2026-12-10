@@ -193,7 +193,7 @@ globally).
 |---|---|
 | The agent does not know `/gitcommit` | Restart the agent. If it still does not, the skill went to another agent's folder: run the install again with that agent's flag, for example `--claude`. |
 | Nothing was installed for an agent you use | Its folder did not exist yet. Start the agent once, or name it: `--codex`, `--agy`, `--kiro`, `--all`. |
-| npm: `the build for … is not installed` | npm was told to skip optional dependencies (`--omit=optional`, or `optional=false` in `.npmrc`). Install with them on, or use option 2. |
+| npm: `the build for … is not installed` | npm could not download the program when it installed the launcher, or was told to skip optional dependencies (`--omit=optional`, or `optional=false` in `.npmrc`). Install from scratch: `npm uninstall -g @osrbck/skillbook && npm install -g @osrbck/skillbook`. Or use option 2. |
 | The download fails behind a company proxy | Option 1 downloads from the npm registry and option 2 from GitHub; use the one your network allows. |
 | `the download does not match its checksum` | The download was cut short or changed on the way. Run the command again; if it repeats, [open an issue](https://github.com/osrbck/skillbook/issues). |
 | `no build for …` | Your system is not one of the six builds. With Go installed, use `go install` (above). |

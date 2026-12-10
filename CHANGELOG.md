@@ -27,6 +27,9 @@ versions: a version is a release of the skillbook program, on GitHub and on npm.
   check of a skill's structure) is the only Python left, and it is a tool for contributors
 
 ### Fixed
+- The release publishes the npm launcher only after all six system packages can be downloaded.
+  npm makes a new version visible after a few minutes; a launcher installed in that gap had no
+  program to start (`the build for … is not installed`), and installing again did not repair it
 - A Windows checkout no longer turns line endings into CRLF (`.gitattributes`), which failed
   the `gofmt` check there and would have changed the skills built into a Windows build
 

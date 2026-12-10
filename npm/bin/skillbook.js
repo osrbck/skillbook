@@ -39,8 +39,10 @@ function find() {
     }
     fail([
       'the build for ' + target + ' (' + name + ') is not installed.',
-      'npm skips it when optional dependencies are turned off (--omit=optional, --no-optional).',
-      'Install again with them on, for example: npm install -g ' + pkg.name,
+      'npm leaves it out when it could not download it at install time, or when optional',
+      'dependencies are turned off (--omit=optional, --no-optional). Install from scratch:',
+      '  npm uninstall -g ' + pkg.name + ' && npm install -g ' + pkg.name,
+      'With npx, run it with a clean cache:  npx --yes --prefer-online ' + pkg.name + '@latest install',
       '',
     ].concat(otherWays()));
   }

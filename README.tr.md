@@ -192,7 +192,7 @@ npm ile `npx @osrbck/skillbook uninstall` aynı işi yapar. Programı da kaldır
 |---|---|
 | Ajan `/gitcommit` komutunu tanımıyor | Ajanı yeniden başlat. Yine tanımıyorsa skill başka bir ajanın klasörüne gitmiştir: kurulumu o ajanın bayrağıyla yeniden çalıştır, örneğin `--claude`. |
 | Kullandığın bir ajana hiçbir şey kurulmadı | Klasörü henüz yoktu. Ajanı bir kez aç ya da adını ver: `--codex`, `--agy`, `--kiro`, `--all`. |
-| npm: `the build for … is not installed` | npm'e isteğe bağlı bağımlılıkları atlaması söylenmiş (`--omit=optional` ya da `.npmrc` içinde `optional=false`). Onlar açıkken kur ya da 2. yolu kullan. |
+| npm: `the build for … is not installed` | npm başlatıcıyı kurarken programı indirememiş ya da isteğe bağlı bağımlılıkları atlaması söylenmiş (`--omit=optional` ya da `.npmrc` içinde `optional=false`). Baştan kur: `npm uninstall -g @osrbck/skillbook && npm install -g @osrbck/skillbook`. Ya da 2. yolu kullan. |
 | Şirket proxy'si arkasında indirme başarısız | 1. yol npm kayıt defterinden, 2. yol GitHub'dan indirir; ağının izin verdiğini kullan. |
 | `the download does not match its checksum` | İndirme yarıda kesilmiş ya da yolda değişmiş. Komutu yeniden çalıştır; tekrarlarsa [issue aç](https://github.com/osrbck/skillbook/issues). |
 | `no build for …` | Sistemin altı derlemeden biri değil. Go kuruluysa yukarıdaki `go install` yolunu kullan. |

@@ -100,14 +100,28 @@ jobs:
           # Empty when the packages use trusted publishing; then npm signs in through OIDC.
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
         run: |
-          # the system packages first: the launcher depends on them
           main="$(node -p "require('./npm/package.json').name.split('/').pop()")"
-          for dir in dist/npm/"$main"-*/ dist/npm/"$main"/; do
-            name="$(node -p "require('./$dir/package.json').name")"
-            version="$(node -p "require('./$dir/package.json').version")"
+          publish() {
+            name="$(node -p "require('./$1/package.json').name")"
+            version="$(node -p "require('./$1/package.json').version")"
             if npm view "$name@$version" version >/dev/null 2>&1; then
               echo "$name@$version is published already"
-              continue
+            else
+              (cd "$1" && npm publish --access public --provenance)
             fi
-            (cd "$dir" && npm publish --access public --provenance)
+          }
+          # The system packages first: the launcher depends on them. npm takes a few minutes
+          # to make a new version visible, and a launcher installed before its system package
+          # can be downloaded has no program to start, so wait until all six are there.
+          for dir in dist/npm/"$main"-*/; do publish "$dir"; done
+          for dir in dist/npm/"$main"-*/; do
+            name="$(node -p "require('./$dir/package.json').name")"
+            version="$(node -p "require('./$dir/package.json').version")"
+            for try in $(seq 1 90); do
+              if npm view "$name@$version" version >/dev/null 2>&1; then continue 2; fi
+              echo "waiting for $name@$version ($try)"; sleep 10
+            done
+            echo "$name@$version did not appear on npm within 15 minutes; run this workflow again later" >&2
+            exit 1
           done
+          publish "dist/npm/$main/"
