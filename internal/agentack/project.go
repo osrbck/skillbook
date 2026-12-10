@@ -947,6 +947,24 @@ var migrationDirs = []string{"migrations", "migration", "db/migrate", "prisma/mi
 	"src/main/resources/db/migration", "src/main/resources/db/changelog", "priv/repo/migrations",
 	"database/migrations", "alembic"}
 
+// isDirAsSpelled: a folder with exactly this name. Where file names ignore case (macOS,
+// Windows) "Migrations" would otherwise also find "migrations" and list the folder twice.
+func isDirAsSpelled(path string) bool {
+	if !isDir(path) {
+		return false
+	}
+	entries, err := os.ReadDir(filepath.Dir(path))
+	if err != nil {
+		return true
+	}
+	for _, e := range entries {
+		if e.Name() == filepath.Base(path) {
+			return true
+		}
+	}
+	return false
+}
+
 func data(root string, found []*Obj) *Obj {
 	hits := []string{}
 	for _, u := range found {
@@ -960,14 +978,14 @@ func data(root string, found []*Obj) *Obj {
 				cands = append(cands, under(filepath.Join(base, "internal", sub), p))
 			}
 			for _, c := range cands {
-				if isDir(c) {
+				if isDirAsSpelled(c) {
 					hits = append(hits, rel(root, c)+"/")
 				}
 			}
 		}
 	}
 	for _, p := range migrationDirs {
-		if isDir(under(root, p)) {
+		if isDirAsSpelled(under(root, p)) {
 			hits = append(hits, p+"/")
 		}
 	}
