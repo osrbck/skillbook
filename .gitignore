@@ -8,3 +8,6 @@ NOTES.local.md
 
 # runtime data when a skill is used inside this repo
 .agentack/
+
+# release builds
+dist/
