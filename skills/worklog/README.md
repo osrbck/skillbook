@@ -67,14 +67,20 @@ Requirements: Python 3.8+, git, and one of Claude Code, Codex, Antigravity or Ki
 (desktop app, IDE or CLI). macOS, Linux and WSL.
 
 ```bash
-git clone https://github.com/osrbck/skillbook.git ~/skillbook
-~/skillbook/install.sh worklog          # Claude Code
-~/skillbook/install.sh worklog --codex  # Codex (also: --agy for Antigravity, --kiro for Kiro)
-~/skillbook/install.sh worklog --all    # Claude Code, Codex, Antigravity and Kiro
+npx @osrbck/skillbook install worklog
 ```
 
-The installer prints which session sources it found. Update with
-`cd ~/skillbook && git pull && ./install.sh worklog`, remove with `./install.sh worklog --uninstall`.
+Or, without Node.js:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/osrbck/skillbook/main/install.sh | sh -s -- worklog
+```
+
+On Windows without Node, and to choose agents (`--claude`, `--codex`, `--agy`, `--kiro`,
+`--all`), see [Install](../../README.md#install).
+
+Update as in [Update](../../README.md#update); remove with `~/.skillbook/bin/skillbook uninstall worklog`.
+`worklog.py --doctor` (below) shows which session sources it finds on this machine.
 
 ## Usage
 

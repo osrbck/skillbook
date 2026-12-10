@@ -24,55 +24,216 @@ Her skill'in klasöründe kendi README'si, değişiklik günlüğü ve katkı no
 
 ## Kurulum
 
-```bash
-git clone https://github.com/osrbck/skillbook.git ~/skillbook
-cd ~/skillbook
+skillbook, skill'leri içinde taşıyan tek ve küçük bir programdır. Kurulum, bu programı edinip
+`skillbook install` çalıştırmaktan ibarettir; program skill'leri ajanlarının klasörlerine
+kopyalar. Programı edinmenin iki yolu var; ikisi de aynı programı kurar ve aynı sonucu verir,
+makinene uyanı seç:
 
-./install.sh                          # skill'leri listele
-./install.sh worklog                  # tek skill, Claude Code için
-./install.sh worklog agentack --all   # birden fazla skill; Claude Code, Codex, Antigravity ve Kiro için
-./install.sh --everything --codex     # tüm skill'ler, Codex için
+| | [npm](#1-yol-npm) | [Tek satır, Node'suz](#2-yol-tek-satır-nodejs-gerekmez) |
+|---|---|---|
+| Komut | `npx @osrbck/skillbook install` | `curl … \| sh` (macOS, Linux) · `irm … \| iex` (Windows) |
+| Gereken | Node.js 16 ya da üstü | hiçbir şey: `curl` ya da `wget`, Windows'ta PowerShell sistemle gelir |
+| Her sistemde aynı komut | evet | macOS ve Linux için bir, Windows için bir komut |
+| Nereden indirir | npm kayıt defteri | GitHub sürümleri, `SHA256SUMS` ile doğrulanır |
+
+Klonlamak ya da derlemek gerekmez; kurulum Python istemez.
+
+### Başlamadan önce
+
+- **Bir ajan:** Claude Code, Codex, Antigravity ya da Kiro; klasörü oluşsun diye en az bir kez
+  açılmış olmalı (skillbook ajanı böyle bulur).
+- **git**, `gitcommit` skill'i için.
+- **Python 3.8+**, yalnızca `agentack`, `deepsearch` ve `worklog` için: yardımcıları programa
+  taşınana kadar Python ile çalışır (sadece standart kütüphane). `gitcommit` istemez.
+- **Linux, macOS ve Windows** için, her biri **x86-64 ve arm64** olmak üzere derlenmiş sürüm var
+  (Apple silicon, Arm üzerinde Windows, Raspberry Pi ve diğer 64 bit Arm Linux dahil).
+
+### 1. yol: npm
+
+1. Bir terminal aç (Windows'ta PowerShell ya da Komut İstemi).
+2. Şunu çalıştır:
+
+   ```bash
+   npx @osrbck/skillbook install
+   ```
+
+   İlk seferde npm paketi indirmek için izin ister; `y` yaz.
+3. Çıktıyı oku: her skill ve ajan için bir `installed:` satırı görürsün.
+4. Ajanını yeniden başlat ve `/gitcommit` yaz (ya da başka bir skill'in komutunu).
+
+`skillbook` kalıcı bir komut olsun istersen global kur:
+
+```bash
+npm install -g @osrbck/skillbook
+skillbook install
 ```
+
+npm paketi küçük bir başlatıcıdır. Programın kendisi, sistemine ait isteğe bağlı bir bağımlılıktan
+gelir; bu yüzden kurulum betiği çalışmaz ve npm kayıt defteri dışından hiçbir şey indirilmez.
+
+### 2. yol: tek satır, Node.js gerekmez
+
+**macOS ve Linux** (Windows'ta Git Bash ve WSL de olur):
+
+1. Bir terminal aç.
+2. Şunu çalıştır:
+
+   ```bash
+   curl -fsSL https://raw.githubusercontent.com/osrbck/skillbook/main/install.sh | sh
+   ```
+
+3. Ajanını yeniden başlat ve `/gitcommit` yaz.
+
+**Windows:**
+
+1. PowerShell'i aç (Başlat → "PowerShell" yaz). Yönetici olarak açmak gerekmez.
+2. Şunu çalıştır:
+
+   ```powershell
+   irm https://raw.githubusercontent.com/osrbck/skillbook/main/install.ps1 | iex
+   ```
+
+3. Ajanını yeniden başlat ve `/gitcommit` yaz.
+
+Betik sistemini ve işlemcini belirler, uygun derlemeyi
+[son sürümden](https://github.com/osrbck/skillbook/releases/latest) indirir, sürümün
+`SHA256SUMS` dosyasıyla doğrular ve `skillbook install` çalıştırır. Kısa bir betiktir; istersen
+çalıştırmadan önce [install.sh](install.sh) ya da [install.ps1](install.ps1) dosyasını oku.
+
+### Skill ve ajan seçmek
+
+Argüman vermezsen tüm skill'ler, makinede bulunan tüm ajanlara kurulur. Yalnızca bazılarını
+kurmak için skill adlarını, nereye kurulacağını söylemek için ajan bayraklarını ekle:
+
+| Ne kurulacak | npm | macOS, Linux | Windows PowerShell |
+|---|---|---|---|
+| her şey, bulunan ajanlara | `npx @osrbck/skillbook install` | `curl -fsSL <url>/install.sh \| sh` | `irm <url>/install.ps1 \| iex` |
+| bazı skill'ler | `npx @osrbck/skillbook install gitcommit worklog` | `curl -fsSL <url>/install.sh \| sh -s -- gitcommit worklog` | `& ([scriptblock]::Create((irm <url>/install.ps1))) gitcommit worklog` |
+| dört ajanın hepsine | `npx @osrbck/skillbook install --all` | `curl -fsSL <url>/install.sh \| sh -s -- --all` | `& ([scriptblock]::Create((irm <url>/install.ps1))) --all` |
+| tek skill, tek ajan | `npx @osrbck/skillbook install gitcommit --codex` | `curl -fsSL <url>/install.sh \| sh -s -- gitcommit --codex` | `& ([scriptblock]::Create((irm <url>/install.ps1))) gitcommit --codex` |
+
+`<url>`: `https://raw.githubusercontent.com/osrbck/skillbook/main`
 
 | Bayrak | Kurulduğu yer |
 |---|---|
-| *(yok)* ya da `--claude` | `~/.claude/skills/<skill>` (`CLAUDE_CONFIG_DIR`'e uyar) |
+| *(yok)* | klasörü bu makinede bulunan her ajan (hiçbiri yoksa Claude Code) |
+| `--claude` | `~/.claude/skills/<skill>` (`CLAUDE_CONFIG_DIR`'e uyar) |
 | `--codex` | `~/.codex/skills/<skill>` (`CODEX_HOME`'a uyar) |
 | `--agy` | `~/.gemini/config/skills/<skill>` (Antigravity uygulama, IDE ve CLI) |
 | `--kiro` | `~/.kiro/skills/<skill>` (Kiro IDE ve CLI; `KIRO_HOME`'a uyar) |
 | `--all` | dördü birden |
 
-Güncelleme: `git pull && ./install.sh <skill>...` · Kaldırma: `./install.sh <skill>... --uninstall`.
-Sadece skill'in kendisi kopyalanır; README, changelog ve kurulum hook'ları repoda kalır.
+Windows'ta `~`, kullanıcı klasöründür: `C:\Users\<adın>`.
 
-**Gereksinimler:** Python 3.8+ ve bash 3.2+ (macOS'la gelen sürüm yeterli); macOS, Linux ya da
-WSL. Skill'lerin yardımcı betikleri sadece Python standart kütüphanesini kullanır.
+### Kurulumdan sonra makinende ne olur
+
+| Yol | Ne olduğu |
+|---|---|
+| `~/.skillbook/bin/skillbook` (Windows'ta `skillbook.exe`) | program: hem kurulum aracı hem skill'lerin çağırdığı yardımcı |
+| `<ajan klasörü>/skills/<skill>/` | her skill: `SKILL.md` dosyası ve okuduğu dosyalar |
+
+Başka hiçbir şeye dokunulmaz: `PATH` değişmez, servis kurulmaz, yönetici yetkisi istenmez.
+Skill'ler programı tam yoluyla çağırır; npm önbelleği temizlense ya da indirilen dosya silinse de
+çalışmaya devam ederler. `SKILLBOOK_HOME`, `~/.skillbook` klasörünü başka yere taşır. Sadece
+skill'in kendisi kopyalanır; README ve changelog'lar repoda kalır.
+
+Hangi yolla kurmuş olursan ol, program bundan sonra doğrudan kullanılabilir:
+
+```bash
+~/.skillbook/bin/skillbook list                      # bu sürümdeki skill'ler
+~/.skillbook/bin/skillbook install worklog --codex   # indirmeden yenisini kur
+~/.skillbook/bin/skillbook version
+```
+
+PowerShell'de: `& "$HOME\.skillbook\bin\skillbook.exe" list`.
+
+### Güncelleme
+
+Kurulumu yeniden çalıştır; programı ve skill'leri son sürümle değiştirir.
+
+| Nasıl kurduysan | Böyle güncelle |
+|---|---|
+| npm | `npx @osrbck/skillbook@latest install` (global: `npm install -g @osrbck/skillbook@latest`, sonra `skillbook install`) |
+| tek satır | aynı `curl` ya da `irm` satırı |
+
+Son sürüm yerine belirli bir sürümü kurmak için:
+
+```bash
+npx @osrbck/skillbook@0.3.0 install
+curl -fsSL https://raw.githubusercontent.com/osrbck/skillbook/main/install.sh | SKILLBOOK_VERSION=v0.3.0 sh
+```
+
+```powershell
+$env:SKILLBOOK_VERSION = 'v0.3.0'; irm https://raw.githubusercontent.com/osrbck/skillbook/main/install.ps1 | iex
+```
+
+### Kaldırma
+
+```bash
+~/.skillbook/bin/skillbook uninstall            # tüm skill'ler, dört ajandan da
+~/.skillbook/bin/skillbook uninstall worklog    # tek skill
+```
+
+npm ile `npx @osrbck/skillbook uninstall` aynı işi yapar. Programı da kaldırmak için
+`~/.skillbook` klasörünü sil (global kurduysan `npm uninstall -g @osrbck/skillbook` de çalıştır).
+
+### Diğer yollar
+
+- **Kendin indir.** [Sürümler sayfasından](https://github.com/osrbck/skillbook/releases)
+  sistemine ait dosyayı al (`skillbook-<os>-<arch>`, Windows'ta `.exe` ile), macOS ve Linux'ta
+  çalıştırılabilir yap (`chmod +x skillbook-darwin-arm64`) ve `install` ile çalıştır. Tarayıcıyla
+  indirilen dosya imzalı değildir; Windows SmartScreen ve macOS Gatekeeper çalıştırmadan önce
+  sorar. Yukarıdaki iki yolda bu olmaz.
+- **Go ile:** `go install github.com/osrbck/skillbook/cmd/skillbook@latest`, sonra
+  `skillbook install`.
+
+### Bir şey ters giderse
+
+| Gördüğün | Ne yapmalı |
+|---|---|
+| Ajan `/gitcommit` komutunu tanımıyor | Ajanı yeniden başlat. Yine tanımıyorsa skill başka bir ajanın klasörüne gitmiştir: kurulumu o ajanın bayrağıyla yeniden çalıştır, örneğin `--claude`. |
+| Kullandığın bir ajana hiçbir şey kurulmadı | Klasörü henüz yoktu. Ajanı bir kez aç ya da adını ver: `--codex`, `--agy`, `--kiro`, `--all`. |
+| npm: `the build for … is not installed` | npm'e isteğe bağlı bağımlılıkları atlaması söylenmiş (`--omit=optional` ya da `.npmrc` içinde `optional=false`). Onlar açıkken kur ya da 2. yolu kullan. |
+| Şirket proxy'si arkasında indirme başarısız | 1. yol npm kayıt defterinden, 2. yol GitHub'dan indirir; ağının izin verdiğini kullan. |
+| `the download does not match its checksum` | İndirme yarıda kesilmiş ya da yolda değişmiş. Komutu yeniden çalıştır; tekrarlarsa [issue aç](https://github.com/osrbck/skillbook/issues). |
+| `no build for …` | Sistemin altı derlemeden biri değil. Go kuruluysa yukarıdaki `go install` yolunu kullan. |
 
 ## Repo yapısı
 
 ```
 skillbook/
-├── install.sh                  # tüm skill'ler için tek kurulum betiği
+├── install.sh, install.ps1     # bu sisteme uygun programı indirir ve `skillbook install`'u çalıştırır
+├── npm/                        # npm paketi: aynı programın başlatıcısı
+├── cmd/skillbook/              # tek program: kurulum aracı ve skill'lerin yardımcıları
+├── internal/<ad>/              # programın içinde yaşayan bir yardımcı (Go), testleriyle
+├── embed.go                    # skills/ klasörünü programın içine gömer
 ├── skills/
 │   └── <skill>/
 │       ├── SKILL.md            # zorunlu: name + description frontmatter, ardından talimatlar
-│       ├── scripts/ …          # isteğe bağlı yardımcılar, referanslar, şablonlar
+│       ├── scripts/ …          # isteğe bağlı: referanslar, şablonlar, henüz programa taşınmamış yardımcılar
 │       ├── README.md           # sadece repoda: GitHub'da görünen doküman
-│       ├── CHANGELOG.md        # sadece repoda
-│       └── install.hook.sh     # sadece repoda, isteğe bağlı: post_install / post_uninstall
-├── tests/<skill>/              # skill bazında testler
+│       └── CHANGELOG.md        # sadece repoda
+├── tests/<skill>/              # hâlâ Python olan yardımcıların testleri
 ├── docs/<skill>/               # görseller ve diğer doküman dosyaları
 ├── template/                   # yeni skill için başlangıç şablonu
-└── scripts/validate.py         # her skill'in yapısını kontrol eder (CI'da çalışır)
+└── scripts/
+    ├── validate.py             # her skill'in yapısını kontrol eder (CI'da çalışır)
+    └── npm-build.mjs           # sürüm ikililerinden npm paketlerini üretir
 ```
 
 ## Geliştirme
 
 ```bash
+go test ./...                                             # program: kurulum aracı ve gitcommit
+go run ./cmd/skillbook install gitcommit --claude         # çalışma kopyandan kur
 python3 scripts/validate.py                               # tüm skill'lerin yapısı ve frontmatter'ı
-python3 -m unittest discover -s tests/worklog -v          # tek skill'in testleri
-for d in tests/*/; do python3 -m unittest discover -s "$d"; done   # hepsi
+for d in tests/*/; do python3 -m unittest discover -s "$d"; done   # hâlâ Python olan yardımcılar
 ```
+
+Sürümü `release` iş akışı çıkarır: bir etiket gönder (`v1.2.3`) ya da Actions sayfasından sürüm
+numarasıyla başlat. Altı ikili dosyayı ve sağlama toplamlarını GitHub sürümü olarak yayımlar
+(kurulum betikleri bunları indirir), aynı ikilileri de npm paketleri olarak. Ayrıntılar ve bir
+kerelik npm kurulumu [CONTRIBUTING.md](CONTRIBUTING.md#releasing) içinde.
 
 Yeni bir skill eklemek mi istiyorsun? [CONTRIBUTING.md](CONTRIBUTING.md)'ye bak.
 

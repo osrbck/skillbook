@@ -96,11 +96,17 @@ Hiçbiri kurulu değilse çağırdığın oturum bütün rolleri sırayla kendis
 araştırmacılar artık birbirinden bağımsız olmaz. macOS, Linux ve WSL.
 
 ```bash
-git clone https://github.com/osrbck/skillbook.git ~/skillbook
-~/skillbook/install.sh deepsearch          # Claude Code
-~/skillbook/install.sh deepsearch --codex  # Codex (ayrıca: Antigravity için --agy, Kiro için --kiro)
-~/skillbook/install.sh deepsearch --all    # Claude Code, Codex, Antigravity ve Kiro
+npx @osrbck/skillbook install deepsearch
 ```
+
+Ya da Node.js olmadan:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/osrbck/skillbook/main/install.sh | sh -s -- deepsearch
+```
+
+Node'suz Windows için ve ajan seçmek için (`--claude`, `--codex`, `--agy`, `--kiro`, `--all`)
+[Kurulum](../../README.tr.md#kurulum) bölümüne bak.
 
 ## Kullanım
 

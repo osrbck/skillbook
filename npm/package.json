@@ -1,0 +1,36 @@
+{
+  "name": "@osrbck/skillbook",
+  "version": "0.0.0",
+  "description": "Open-source skills for AI coding agents (agentack, gitcommit, deepsearch, worklog), installed for Claude Code, Codex, Antigravity and Kiro with one command.",
+  "keywords": [
+    "agent-skills",
+    "skills",
+    "claude-code",
+    "codex",
+    "antigravity",
+    "kiro",
+    "ai-agents",
+    "cli"
+  ],
+  "homepage": "https://github.com/osrbck/skillbook#readme",
+  "bugs": "https://github.com/osrbck/skillbook/issues",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/osrbck/skillbook.git"
+  },
+  "license": "MIT",
+  "bin": {
+    "skillbook": "bin/skillbook.js"
+  },
+  "files": [
+    "bin/skillbook.js",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=16"
+  },
+  "publishConfig": {
+    "access": "public"
+  }
+}

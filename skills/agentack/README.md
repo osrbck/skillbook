@@ -57,9 +57,17 @@ the project instead of the other way round.
 ## Quick start
 
 ```bash
-git clone https://github.com/osrbck/skillbook.git ~/skillbook
-~/skillbook/install.sh agentack --all   # Claude Code, Codex, Antigravity and Kiro; or one of: (no flag) --codex --agy --kiro
+npx @osrbck/skillbook install agentack
 ```
+
+Or, without Node.js:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/osrbck/skillbook/main/install.sh | sh -s -- agentack
+```
+
+On Windows without Node, and to choose agents (`--claude`, `--codex`, `--agy`, `--kiro`,
+`--all`), see [Install](../../README.md#install).
 
 Restart your agent, then:
 
@@ -243,15 +251,15 @@ code is never edited, and breaking changes need a new version and your approval.
   from the desktop app or the IDE, and the workers run through the CLIs in the background.
 - Python 3.8+ and git, on macOS, Linux or WSL. Your project in a git repository.
 
-Update with `cd ~/skillbook && git pull && ./install.sh agentack --all`; remove with `./install.sh agentack --uninstall`.
+Update by running the install command again; remove with `~/.skillbook/bin/skillbook uninstall agentack`.
 
 ### Upgrading
 
-**From 2.0:** run `./install.sh agentack --all` again (from skillbook). The four stack-specific builders (`be-go`, `be-node`,
+**From 2.0:** run the install command again. The four stack-specific builders (`be-go`, `be-node`,
 `fe-next`, `fe-angular`) are now the project-aware `backend` and `frontend` roles; the old names
 still work as aliases. Run `/agentack init` once per project, or just give it a task.
 
-**From 0.1:** 2.0 replaced the Claude-only 0.1 under the same name and command. `install.sh agentack` installs the new
+**From 0.1:** 2.0 replaced the Claude-only 0.1 under the same name and command. Installing agentack puts the new
 skill over the old one and moves the ten global subagents that 0.1 put in `~/.claude/agents/`
 into `~/.claude/backups/` (2.0 keeps its role prompts inside the skill, so nothing global is
 needed). Then run `/agentack setup` once. Project guides written for 0.1 keep working.
@@ -273,14 +281,15 @@ Agentack lives in [skillbook](../../README.md):
 
 ```
 skillbook/
-├── install.sh                # ./install.sh agentack [--codex|--agy|--kiro|--all]
+├── install.sh, install.ps1   # download the skillbook program, which installs the skill
+├── npm/                      # the npm package: a launcher for the same program
+├── internal/installer/       # the installer; agentack.go cleans up after 0.1 and the previews
 ├── skills/agentack/
 │   ├── SKILL.md              # the conductor
 │   ├── roles/                # 10 provider- and stack-neutral role prompts
 │   ├── references/           # sizing, providers, strengths, contracts, stacks, architecture/
 │   ├── templates/            # plan, backend design, design note, ADR, briefs per model style
 │   ├── scripts/              # agentack.py + agentack_core
-│   └── install.hook.sh       # 0.1 / preview migration, CLI detection
 ├── docs/agentack/            # diagrams
 └── tests/agentack/           # end-to-end tests against fake agent CLIs
 ```

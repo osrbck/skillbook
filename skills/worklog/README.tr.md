@@ -64,14 +64,21 @@ Gereksinimler: Python 3.8+, git ve içinde çalıştırmak için Claude Code, Co
 Kiro'dan biri (masaüstü uygulaması, IDE ya da CLI). macOS, Linux ve WSL.
 
 ```bash
-git clone https://github.com/osrbck/skillbook.git ~/skillbook
-~/skillbook/install.sh worklog          # Claude Code
-~/skillbook/install.sh worklog --codex  # Codex (ayrıca: Antigravity için --agy, Kiro için --kiro)
-~/skillbook/install.sh worklog --all    # Claude Code, Codex, Antigravity ve Kiro
+npx @osrbck/skillbook install worklog
 ```
 
-Kurulum betiği hangi oturum kaynaklarını bulduğunu listeler. Güncelleme:
-`cd ~/skillbook && git pull && ./install.sh worklog`, kaldırma: `./install.sh worklog --uninstall`.
+Ya da Node.js olmadan:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/osrbck/skillbook/main/install.sh | sh -s -- worklog
+```
+
+Node'suz Windows için ve ajan seçmek için (`--claude`, `--codex`, `--agy`, `--kiro`, `--all`)
+[Kurulum](../../README.tr.md#kurulum) bölümüne bak.
+
+Güncelleme için [Güncelleme](../../README.tr.md#güncelleme) bölümüne bak; kaldırmak için
+`~/.skillbook/bin/skillbook uninstall worklog`. Bu makinede hangi oturum kaynaklarının bulunduğunu
+`worklog.py --doctor` gösterir.
 
 ## Kullanım
 

@@ -1,0 +1,113 @@
+name: release
+
+# Builds the skillbook binary for every system and publishes it twice:
+#
+#   - as a GitHub release, which is where install.sh and install.ps1 download it from;
+#   - as npm packages (`npx @osrbck/skillbook install`), made from those same release files.
+#
+# Two ways to start it: push a tag (git tag v0.3.0 && git push origin v0.3.0), or press
+# "Run workflow" on the Actions page and type the version; the tag is then made for you.
+# Running it again for a version that is already out is safe: what exists is left alone and
+# only what is missing is published (that is how npm is added to an earlier release).
+#
+# npm is off until the repository variable NPM_PUBLISH is set to "true"; CONTRIBUTING.md
+# ("Releasing") has the one-time setup.
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Version to release, like v0.3.0 (the tag is created on this branch)"
+        required: true
+
+permissions:
+  contents: read
+
+env:
+  VERSION: ${{ inputs.version || github.ref_name }}
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v7
+        with:
+          go-version: stable
+      - name: check the version
+        run: |
+          case "$VERSION" in
+            v[0-9]*.[0-9]*.[0-9]*) ;;
+            *) echo "the version must look like v1.2.3, got: $VERSION" >&2; exit 1 ;;
+          esac
+      - name: is it out already?
+        id: existing
+        run: |
+          if gh release view "$VERSION" >/dev/null 2>&1; then
+            echo "release $VERSION exists; leaving it as it is"
+            echo "found=true" >> "$GITHUB_OUTPUT"
+          fi
+      - name: test
+        if: steps.existing.outputs.found != 'true'
+        run: go vet ./... && go test ./...
+      - name: build
+        if: steps.existing.outputs.found != 'true'
+        run: |
+          mkdir dist
+          for target in linux/amd64 linux/arm64 darwin/amd64 darwin/arm64 windows/amd64 windows/arm64; do
+            os="${target%/*}"; arch="${target#*/}"; ext=""
+            if [ "$os" = windows ]; then ext=".exe"; fi
+            CGO_ENABLED=0 GOOS="$os" GOARCH="$arch" go build -trimpath \
+              -ldflags "-s -w -X main.version=$VERSION" -o "dist/skillbook-$os-$arch$ext" ./cmd/skillbook
+          done
+          (cd dist && sha256sum skillbook-* > SHA256SUMS && cat SHA256SUMS)
+      - name: publish
+        if: steps.existing.outputs.found != 'true'
+        run: gh release create "$VERSION" dist/* --target "$GITHUB_SHA" --title "$VERSION" --generate-notes
+
+  npm:
+    # The same files, as npm packages: one per system, and the launcher that depends on them.
+    needs: release
+    if: vars.NPM_PUBLISH == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write   # npm trusted publishing and provenance
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: refs/tags/${{ env.VERSION }}
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          registry-url: https://registry.npmjs.org
+      - name: take the binaries from the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release download "$VERSION" --dir dist
+          (cd dist && sha256sum --check SHA256SUMS)
+      - name: build the packages
+        run: node scripts/npm-build.mjs --version "$VERSION" --dist dist --out dist/npm
+      - name: publish
+        env:
+          # Empty when the packages use trusted publishing; then npm signs in through OIDC.
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+        run: |
+          # the system packages first: the launcher depends on them
+          main="$(node -p "require('./npm/package.json').name.split('/').pop()")"
+          for dir in dist/npm/"$main"-*/ dist/npm/"$main"/; do
+            name="$(node -p "require('./$dir/package.json').name")"
+            version="$(node -p "require('./$dir/package.json').version")"
+            if npm view "$name@$version" version >/dev/null 2>&1; then
+              echo "$name@$version is published already"
+              continue
+            fi
+            (cd "$dir" && npm publish --access public --provenance)
+          done

@@ -24,55 +24,217 @@ Each skill's folder has its own README, changelog and contributing notes.
 
 ## Install
 
-```bash
-git clone https://github.com/osrbck/skillbook.git ~/skillbook
-cd ~/skillbook
+skillbook is one small program with the skills inside it. Installing means getting that
+program and running `skillbook install`, which copies the skills into your agents' folders.
+There are two ways to get it; both install the same program and give the same result, so pick
+the one that suits your machine:
 
-./install.sh                          # list the skills
-./install.sh worklog                  # one skill, for Claude Code
-./install.sh worklog agentack --all   # several skills, for Claude Code, Codex, Antigravity and Kiro
-./install.sh --everything --codex     # every skill, for Codex
+| | [npm](#option-1-npm) | [One line, no Node](#option-2-one-line-no-nodejs) |
+|---|---|---|
+| Command | `npx @osrbck/skillbook install` | `curl … \| sh` (macOS, Linux) · `irm … \| iex` (Windows) |
+| Needs | Node.js 16 or newer | nothing: `curl` or `wget`, or PowerShell, are part of the system |
+| Same command on every system | yes | one for macOS and Linux, one for Windows |
+| Downloads from | the npm registry | GitHub releases, checked against `SHA256SUMS` |
+
+There is nothing to clone or build, and installing needs no Python.
+
+### Before you start
+
+- **An agent:** Claude Code, Codex, Antigravity or Kiro, started at least once so that its
+  folder exists (that is how skillbook finds it).
+- **git**, for the `gitcommit` skill.
+- **Python 3.8+**, only for `agentack`, `deepsearch` and `worklog`: their helpers still run on
+  it (standard library only) until they are moved into the program. `gitcommit` needs none.
+- A build exists for **Linux, macOS and Windows**, each on **x86-64 and arm64** (Apple silicon,
+  Windows on Arm, Raspberry Pi and other 64-bit Arm Linux included).
+
+### Option 1: npm
+
+1. Open a terminal (on Windows: PowerShell or Command Prompt).
+2. Run:
+
+   ```bash
+   npx @osrbck/skillbook install
+   ```
+
+   The first time, npm asks whether it may download the package; answer `y`.
+3. Read what it printed: one `installed:` line per skill and agent.
+4. Restart your agent and type `/gitcommit` (or any other skill's command).
+
+To have `skillbook` as a command of its own, install it globally instead:
+
+```bash
+npm install -g @osrbck/skillbook
+skillbook install
 ```
+
+The npm package is a small launcher. The program itself comes from an optional dependency for
+your system, so no install script runs and nothing is downloaded outside the npm registry.
+
+### Option 2: one line, no Node.js
+
+**macOS and Linux** (also Git Bash and WSL on Windows):
+
+1. Open a terminal.
+2. Run:
+
+   ```bash
+   curl -fsSL https://raw.githubusercontent.com/osrbck/skillbook/main/install.sh | sh
+   ```
+
+3. Restart your agent and type `/gitcommit`.
+
+**Windows:**
+
+1. Open PowerShell (Start → type "PowerShell"). It does not need to run as administrator.
+2. Run:
+
+   ```powershell
+   irm https://raw.githubusercontent.com/osrbck/skillbook/main/install.ps1 | iex
+   ```
+
+3. Restart your agent and type `/gitcommit`.
+
+The script works out your system and processor, downloads the matching build from the
+[latest release](https://github.com/osrbck/skillbook/releases/latest), checks it against the
+release's `SHA256SUMS`, and runs `skillbook install`. It is short; read
+[install.sh](install.sh) or [install.ps1](install.ps1) before you run it if you like.
+
+### Choosing skills and agents
+
+Without arguments, every skill is installed for every agent found on the machine. Name skills
+to install only those, and add agent flags to say where:
+
+| To install | npm | macOS, Linux | Windows PowerShell |
+|---|---|---|---|
+| everything, detected agents | `npx @osrbck/skillbook install` | `curl -fsSL <url>/install.sh \| sh` | `irm <url>/install.ps1 \| iex` |
+| some skills | `npx @osrbck/skillbook install gitcommit worklog` | `curl -fsSL <url>/install.sh \| sh -s -- gitcommit worklog` | `& ([scriptblock]::Create((irm <url>/install.ps1))) gitcommit worklog` |
+| for all four agents | `npx @osrbck/skillbook install --all` | `curl -fsSL <url>/install.sh \| sh -s -- --all` | `& ([scriptblock]::Create((irm <url>/install.ps1))) --all` |
+| one skill, one agent | `npx @osrbck/skillbook install gitcommit --codex` | `curl -fsSL <url>/install.sh \| sh -s -- gitcommit --codex` | `& ([scriptblock]::Create((irm <url>/install.ps1))) gitcommit --codex` |
+
+`<url>` is `https://raw.githubusercontent.com/osrbck/skillbook/main`.
 
 | Flag | Installs to |
 |---|---|
-| *(none)* or `--claude` | `~/.claude/skills/<skill>` (respects `CLAUDE_CONFIG_DIR`) |
+| *(none)* | every agent whose folder exists on this machine (Claude Code when none does) |
+| `--claude` | `~/.claude/skills/<skill>` (respects `CLAUDE_CONFIG_DIR`) |
 | `--codex` | `~/.codex/skills/<skill>` (respects `CODEX_HOME`) |
 | `--agy` | `~/.gemini/config/skills/<skill>` (Antigravity app, IDE and CLI) |
 | `--kiro` | `~/.kiro/skills/<skill>` (Kiro IDE and CLI; respects `KIRO_HOME`) |
 | `--all` | all four |
 
-Update with `git pull && ./install.sh <skill>...`, remove with `./install.sh <skill>... --uninstall`.
-Only the skill itself is copied; READMEs, changelogs and install hooks stay in the repo.
+On Windows `~` is your user folder, `C:\Users\<you>`.
 
-**Requirements:** Python 3.8+ and bash 3.2+ (the one macOS ships is enough), on macOS, Linux or
-WSL. The skills' helper scripts use only the Python standard library.
+### What is on your machine afterwards
+
+| Path | What it is |
+|---|---|
+| `~/.skillbook/bin/skillbook` (`skillbook.exe` on Windows) | the program: the installer, and the helper the skills call |
+| `<agent folder>/skills/<skill>/` | each skill: its `SKILL.md` and the files it reads |
+
+Nothing else is touched: no `PATH` change, no service, no administrator rights. The skills call
+the program by its full path, so they keep working when npm's cache is cleaned or the download
+is deleted. `SKILLBOOK_HOME` moves `~/.skillbook` somewhere else. Only the skill itself is
+copied; READMEs and changelogs stay in the repository.
+
+Whichever way you installed, the program can be used directly from then on:
+
+```bash
+~/.skillbook/bin/skillbook list                      # the skills in this version
+~/.skillbook/bin/skillbook install worklog --codex   # install more, without a download
+~/.skillbook/bin/skillbook version
+```
+
+In PowerShell: `& "$HOME\.skillbook\bin\skillbook.exe" list`.
+
+### Update
+
+Run the install again; it replaces the program and the skills with the latest version.
+
+| Installed with | Update with |
+|---|---|
+| npm | `npx @osrbck/skillbook@latest install` (global: `npm install -g @osrbck/skillbook@latest`, then `skillbook install`) |
+| one line | the same `curl` or `irm` line |
+
+To install a particular version instead of the latest:
+
+```bash
+npx @osrbck/skillbook@0.3.0 install
+curl -fsSL https://raw.githubusercontent.com/osrbck/skillbook/main/install.sh | SKILLBOOK_VERSION=v0.3.0 sh
+```
+
+```powershell
+$env:SKILLBOOK_VERSION = 'v0.3.0'; irm https://raw.githubusercontent.com/osrbck/skillbook/main/install.ps1 | iex
+```
+
+### Remove
+
+```bash
+~/.skillbook/bin/skillbook uninstall            # every skill, from all four agents
+~/.skillbook/bin/skillbook uninstall worklog    # one skill
+```
+
+With npm, `npx @osrbck/skillbook uninstall` does the same. To remove the program too, delete
+the `~/.skillbook` folder (and run `npm uninstall -g @osrbck/skillbook` if you installed it
+globally).
+
+### Other ways
+
+- **Download it yourself.** Take the file for your system from the
+  [releases page](https://github.com/osrbck/skillbook/releases) (`skillbook-<os>-<arch>`, with
+  `.exe` on Windows), make it executable on macOS and Linux (`chmod +x skillbook-darwin-arm64`)
+  and run it with `install`. A file downloaded with a browser is not signed, so Windows
+  SmartScreen and macOS Gatekeeper ask before they run it; the two options above avoid that.
+- **With Go:** `go install github.com/osrbck/skillbook/cmd/skillbook@latest`, then
+  `skillbook install`.
+
+### If something goes wrong
+
+| What you see | What to do |
+|---|---|
+| The agent does not know `/gitcommit` | Restart the agent. If it still does not, the skill went to another agent's folder: run the install again with that agent's flag, for example `--claude`. |
+| Nothing was installed for an agent you use | Its folder did not exist yet. Start the agent once, or name it: `--codex`, `--agy`, `--kiro`, `--all`. |
+| npm: `the build for … is not installed` | npm was told to skip optional dependencies (`--omit=optional`, or `optional=false` in `.npmrc`). Install with them on, or use option 2. |
+| The download fails behind a company proxy | Option 1 downloads from the npm registry and option 2 from GitHub; use the one your network allows. |
+| `the download does not match its checksum` | The download was cut short or changed on the way. Run the command again; if it repeats, [open an issue](https://github.com/osrbck/skillbook/issues). |
+| `no build for …` | Your system is not one of the six builds. With Go installed, use `go install` (above). |
 
 ## Repository layout
 
 ```
 skillbook/
-├── install.sh                  # one installer for every skill
+├── install.sh, install.ps1     # download the program for this system and run `skillbook install`
+├── npm/                        # the npm package: a launcher for the same program
+├── cmd/skillbook/              # the one program: the installer and the skills' helpers
+├── internal/<name>/            # a helper that lives in the program (Go), with its tests
+├── embed.go                    # builds skills/ into the program
 ├── skills/
 │   └── <skill>/
 │       ├── SKILL.md            # required: name + description frontmatter, then instructions
-│       ├── scripts/ …          # optional helpers, references, templates
+│       ├── scripts/ …          # optional: references, templates, helpers not moved into the program yet
 │       ├── README.md           # repo-only: docs shown on GitHub
-│       ├── CHANGELOG.md        # repo-only
-│       └── install.hook.sh     # repo-only, optional: post_install / post_uninstall
-├── tests/<skill>/              # tests per skill
+│       └── CHANGELOG.md        # repo-only
+├── tests/<skill>/              # tests of the helpers that are still Python
 ├── docs/<skill>/               # images and other docs assets
 ├── template/                   # starting point for a new skill
-└── scripts/validate.py         # checks every skill's structure (runs in CI)
+└── scripts/
+    ├── validate.py             # checks every skill's structure (runs in CI)
+    └── npm-build.mjs           # makes the npm packages from the release binaries
 ```
 
 ## Development
 
 ```bash
+go test ./...                                             # the program: installer and gitcommit
+go run ./cmd/skillbook install gitcommit --claude         # install from your working copy
 python3 scripts/validate.py                               # structure and frontmatter of every skill
-python3 -m unittest discover -s tests/worklog -v          # one skill's tests
-for d in tests/*/; do python3 -m unittest discover -s "$d"; done   # all of them
+for d in tests/*/; do python3 -m unittest discover -s "$d"; done   # the helpers that are still Python
 ```
+
+A release is built by the `release` workflow: push a tag (`v1.2.3`), or start it from the
+Actions page with a version. It publishes the six binaries and their checksums as a GitHub
+release, which is what the install scripts download, and the same binaries as npm packages.
+[CONTRIBUTING.md](CONTRIBUTING.md#releasing) has the details and the one-time npm setup.
 
 Want to add a skill? See [CONTRIBUTING.md](CONTRIBUTING.md).
 

@@ -91,20 +91,25 @@ sende olmayan commit'ler varsa durur ve bunu söyler; commit'lerin yerelde kalı
 
 ## Kurulum
 
-Gereksinimler: git, Python 3.8+ ve Claude Code, Codex, Antigravity ya da Kiro'dan biri; masaüstü
+Gereksinimler: git ve Claude Code, Codex, Antigravity ya da Kiro'dan biri; masaüstü
 uygulamasında, IDE'de ya da CLI'da. Sağlayıcının CLI'ının kurulu olması yeterli: küçük modele arka
-planda onun üzerinden ulaşılır, CLI yoksa planı çağırdığın ajan kendisi yazar. macOS, Linux ve WSL.
+planda onun üzerinden ulaşılır, CLI yoksa planı çağırdığın ajan kendisi yazar. Python gerekmez: yardımcı,
+skillbook programının parçasıdır. macOS, Linux ve Windows; x86-64 ve arm64.
 
 ```bash
-git clone https://github.com/osrbck/skillbook.git ~/skillbook
-~/skillbook/install.sh gitcommit          # Claude Code
-~/skillbook/install.sh gitcommit --codex  # Codex (ayrıca: Antigravity için --agy, Kiro için --kiro)
-~/skillbook/install.sh gitcommit --all    # dördü birden
+npx @osrbck/skillbook install gitcommit
 ```
 
-Kurulum, commit'lerinin taşıyacağı adı ve e-postayı gösterir. Güncellemek için
-`cd ~/skillbook && git pull && ./install.sh gitcommit`, kaldırmak için
-`./install.sh gitcommit --uninstall`.
+Ya da Node.js olmadan:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/osrbck/skillbook/main/install.sh | sh -s -- gitcommit
+```
+
+Node'suz Windows için ve ajan seçmek için (`--claude`, `--codex`, `--agy`, `--kiro`, `--all`)
+[Kurulum](../../README.tr.md#kurulum) bölümüne bak. Kurulum, commit'lerinin taşıyacağı adı ve
+e-postayı gösterir. Güncelleme ve sürüm sabitleme için [Güncelleme](../../README.tr.md#güncelleme) bölümüne bak; kaldırmak için
+`~/.skillbook/bin/skillbook uninstall gitcommit`.
 
 ## Kullanım
 
@@ -172,7 +177,7 @@ için `~/.claude/settings.json` dosyasına şunu ekle:
 ## Yardımcıyı elle çalıştırmak
 
 ```bash
-G="python3 ~/.claude/skills/gitcommit/scripts/gitcommit.py"
+G="$HOME/.skillbook/bin/skillbook gitcommit"
 $G run --in claude                # işin tamamı; yalnızca planı görmek için --dry-run ekle
 $G run --in codex --json          # ayrıntılarla: kullanılan model, commit'ler, push sonucu
 $G inspect                        # değişiklikler, stil, işaretler, engeller (JSON)

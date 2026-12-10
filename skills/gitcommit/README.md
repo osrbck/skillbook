@@ -90,21 +90,26 @@ stops and says so; your commits stay local.
 
 ## Install
 
-Requirements: git, Python 3.8+, and one of Claude Code, Codex, Antigravity or Kiro, in
+Requirements: git, and one of Claude Code, Codex, Antigravity or Kiro, in
 the desktop app, the IDE or the CLI. The provider's CLI only has to be installed: the small model
 is reached through it in the background, and without it the agent you called writes the plan
-itself. macOS, Linux and WSL.
+itself. No Python: the helper is
+part of the skillbook program. macOS, Linux and Windows, x86-64 and arm64.
 
 ```bash
-git clone https://github.com/osrbck/skillbook.git ~/skillbook
-~/skillbook/install.sh gitcommit          # Claude Code
-~/skillbook/install.sh gitcommit --codex  # Codex (also: --agy for Antigravity, --kiro for Kiro)
-~/skillbook/install.sh gitcommit --all    # all four
+npx @osrbck/skillbook install gitcommit
 ```
 
-The installer shows the name and email your commits will carry. Update with
-`cd ~/skillbook && git pull && ./install.sh gitcommit`, remove with
-`./install.sh gitcommit --uninstall`.
+Or, without Node.js:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/osrbck/skillbook/main/install.sh | sh -s -- gitcommit
+```
+
+On Windows without Node, and to choose agents (`--claude`, `--codex`, `--agy`, `--kiro`,
+`--all`), see [Install](../../README.md#install). The installer shows the name and email your commits will
+carry. Update and pin a version as in [Update](../../README.md#update); remove with
+`~/.skillbook/bin/skillbook uninstall gitcommit`.
 
 ## Usage
 
@@ -172,7 +177,7 @@ this to `~/.claude/settings.json`:
 ## The helper by hand
 
 ```bash
-G="python3 ~/.claude/skills/gitcommit/scripts/gitcommit.py"
+G="$HOME/.skillbook/bin/skillbook gitcommit"
 $G run --in claude                # the whole job; add --dry-run to see the plan only
 $G run --in codex --json          # with the details: model used, commits, push result
 $G inspect                        # changes, style, flags, blockers (JSON)

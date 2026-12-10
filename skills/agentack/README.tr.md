@@ -54,9 +54,17 @@ mikroservis, full stack framework ya da klasik monolit. Ekip projeye uyar, proje
 ## Hızlı başlangıç
 
 ```bash
-git clone https://github.com/osrbck/skillbook.git ~/skillbook
-~/skillbook/install.sh agentack --all   # Claude Code, Codex, Antigravity ve Kiro; tek biri için: (bayraksız) --codex --agy --kiro
+npx @osrbck/skillbook install agentack
 ```
+
+Ya da Node.js olmadan:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/osrbck/skillbook/main/install.sh | sh -s -- agentack
+```
+
+Node'suz Windows için ve ajan seçmek için (`--claude`, `--codex`, `--agy`, `--kiro`, `--all`)
+[Kurulum](../../README.tr.md#kurulum) bölümüne bak.
 
 Ajanını yeniden başlat, sonra:
 
@@ -244,16 +252,16 @@ kod elle düzenlenmez, kırıcı değişiklik yeni sürüm ve senin onayını is
   uygulamasından ya da IDE'den çağırırsın, işçiler arka planda CLI'lar üzerinden çalışır.
 - Python 3.8+ ve git; macOS, Linux ya da WSL. Projen bir git reposu olmalı.
 
-Güncelleme: `cd ~/skillbook && git pull && ./install.sh agentack --all` · Kaldırma: `./install.sh agentack --uninstall`.
+Güncelleme: kurulum komutunu yeniden çalıştır · Kaldırma: `~/.skillbook/bin/skillbook uninstall agentack`.
 
 ### Yükseltme
 
-**2.0'dan:** skillbook içinde `./install.sh agentack --all`'u tekrar çalıştır. Stack'e özel dört builder (`be-go`, `be-node`,
+**2.0'dan:** kurulum komutunu yeniden çalıştır. Stack'e özel dört builder (`be-go`, `be-node`,
 `fe-next`, `fe-angular`) artık projeyi tanıyan `backend` ve `frontend` rolleri; eski adlar takma
 ad olarak çalışmaya devam eder. Her projede bir kez `/agentack init` çalıştır ya da doğrudan
 görev ver.
 
-**0.1'den:** 2.0, sadece Claude ile çalışan 0.1'in yerini aynı ad ve komutla aldı. `install.sh agentack` yeni skill'i
+**0.1'den:** 2.0, sadece Claude ile çalışan 0.1'in yerini aynı ad ve komutla aldı. agentack'i kurmak yeni skill'i
 eskisinin üstüne kurar ve 0.1'in `~/.claude/agents/` altına koyduğu on global alt ajanı
 `~/.claude/backups/` altına taşır (2.0 rol talimatlarını skill'in içinde tutar, global bir şeye
 gerek kalmaz). Sonra bir kez `/agentack setup` çalıştır. 0.1 için yazılmış proje rehberleri

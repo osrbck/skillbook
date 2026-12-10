@@ -95,11 +95,17 @@ installed, the session you called plays every role itself, one after another: it
 but the researchers are no longer independent. macOS, Linux and WSL.
 
 ```bash
-git clone https://github.com/osrbck/skillbook.git ~/skillbook
-~/skillbook/install.sh deepsearch          # Claude Code
-~/skillbook/install.sh deepsearch --codex  # Codex (also: --agy for Antigravity, --kiro for Kiro)
-~/skillbook/install.sh deepsearch --all    # Claude Code, Codex, Antigravity and Kiro
+npx @osrbck/skillbook install deepsearch
 ```
+
+Or, without Node.js:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/osrbck/skillbook/main/install.sh | sh -s -- deepsearch
+```
+
+On Windows without Node, and to choose agents (`--claude`, `--codex`, `--agy`, `--kiro`,
+`--all`), see [Install](../../README.md#install).
 
 ## Use
 

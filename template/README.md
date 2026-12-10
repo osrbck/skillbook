@@ -5,8 +5,13 @@ One sentence on what the skill does.
 ## Install
 
 ```bash
-git clone https://github.com/osrbck/skillbook.git ~/skillbook
-~/skillbook/install.sh my-skill          # Claude Code; add --codex, --agy, --kiro or --all
+npx @osrbck/skillbook install my-skill
+```
+
+Or, without Node.js:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/osrbck/skillbook/main/install.sh | sh -s -- my-skill
 ```
 
 ## Use

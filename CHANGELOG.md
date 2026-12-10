@@ -8,6 +8,26 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ## [Unreleased]
 
 ### Added
+- One program, `skillbook`, replaces the bash installer and is where the skills' helpers are
+  moving to. It is built for Linux, macOS and Windows on x86-64 and arm64, has the skills inside
+  it, and installs them with `skillbook install [skill...] [--claude|--codex|--agy|--kiro|--all]`
+  without Python, bash or a clone of the repository
+- `install.sh` (macOS, Linux, Git Bash) and `install.ps1` (Windows PowerShell) download the
+  right build from the latest release, check it against the release's `SHA256SUMS` and run it:
+  `curl -fsSL …/install.sh | sh`
+- An npm package, `@osrbck/skillbook`, as a second way to install: `npx @osrbck/skillbook install`
+  is the same command on Linux, macOS and Windows. It is a launcher; the program comes from an
+  optional dependency per system (`@osrbck/skillbook-<platform>-<arch>`), so no install script
+  runs. `scripts/npm-build.mjs` makes the packages from the release binaries
+- A `release` workflow that builds the six binaries and their checksums and publishes them, on
+  a version tag or started by hand with a version; a second job publishes the same binaries to
+  npm once `NPM_PUBLISH` is turned on (see "Releasing" in `CONTRIBUTING.md`)
+- The root READMEs describe installing step by step: both ways, choosing skills and agents,
+  what ends up on the machine, updating, pinning a version, removing, and what to do when it
+  goes wrong
+- With no agent named, skills are installed for every agent whose folder exists on the machine
+- `gitcommit`'s helper is the first one moved into the program (see
+  `skills/gitcommit/CHANGELOG.md`)
 - `deepsearch` 0.1.0: a research team of agents sized by a degree, reviewed on the strongest
   model before one cited document is written (see `skills/deepsearch/CHANGELOG.md`)
 - `gitcommit` 0.2.0: clean commits under your own name, written by the provider's smallest
@@ -17,6 +37,16 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - `worklog` 0.2.0 reads Antigravity sessions; `agentack` can be conducted from Kiro
 
 ### Changed
+- An installed skill calls the program by the path it was installed to (`~/.skillbook/bin`),
+  which `skillbook install` writes into the skill in place of `{{skillbook}}`
+- Per-skill `install.hook.sh` files are gone; what they did after an install is in
+  `internal/installer` (for agentack: moving 0.1's global subagents to a backup and folding the
+  `agentack2` previews in). Two things were dropped: the list of session sources after
+  installing `worklog` (`worklog.py --doctor` shows it) and the repair of a status line that
+  still pointed at an `agentack2` preview
+- CI: a `go` job tests the program on Linux, macOS and Windows, cross-builds every release
+  target, runs an install smoke test and installs the npm packages built from them; it replaces
+  the bash installer job
 - CI: Python 3.8 runs on an image that still carries it, actions are on current versions, and
   the macOS job passes again (a `worklog` path bug, see `skills/worklog/CHANGELOG.md`)
 - `agentack` updated to 2.1.0 (see `skills/agentack/CHANGELOG.md`)
