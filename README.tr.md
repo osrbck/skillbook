@@ -36,15 +36,14 @@ makinene uyanı seç:
 | Her sistemde aynı komut | evet | macOS ve Linux için bir, Windows için bir komut |
 | Nereden indirir | npm kayıt defteri | GitHub sürümleri, `SHA256SUMS` ile doğrulanır |
 
-Klonlamak ya da derlemek gerekmez; kurulum Python istemez.
+Klonlamak ya da derlemek gerekmez; ne kurulum ne de herhangi bir skill makinede Python, Node ya
+da başka bir çalışma ortamı ister: her skill'in yardımcısı programın parçasıdır.
 
 ### Başlamadan önce
 
 - **Bir ajan:** Claude Code, Codex, Antigravity ya da Kiro; klasörü oluşsun diye en az bir kez
   açılmış olmalı (skillbook ajanı böyle bulur).
-- **git**, `gitcommit` skill'i için.
-- **Python 3.8+**, yalnızca `agentack`, `deepsearch` ve `worklog` için: yardımcıları programa
-  taşınana kadar Python ile çalışır (sadece standart kütüphane). `gitcommit` istemez.
+- **git**, `gitcommit` skill'i için; `worklog` ve `agentack` de varsa kullanır.
 - **Linux, macOS ve Windows** için, her biri **x86-64 ve arm64** olmak üzere derlenmiş sürüm var
   (Apple silicon, Arm üzerinde Windows, Raspberry Pi ve diğer 64 bit Arm Linux dahil).
 
@@ -184,7 +183,7 @@ npm ile `npx @osrbck/skillbook uninstall` aynı işi yapar. Programı da kaldır
   çalıştırılabilir yap (`chmod +x skillbook-darwin-arm64`) ve `install` ile çalıştır. Tarayıcıyla
   indirilen dosya imzalı değildir; Windows SmartScreen ve macOS Gatekeeper çalıştırmadan önce
   sorar. Yukarıdaki iki yolda bu olmaz.
-- **Go ile:** `go install github.com/osrbck/skillbook/cmd/skillbook@latest`, sonra
+- **Go ile** (1.26 ya da üstü): `go install github.com/osrbck/skillbook/cmd/skillbook@latest`, sonra
   `skillbook install`.
 
 ### Bir şey ters giderse
@@ -205,15 +204,16 @@ skillbook/
 ├── install.sh, install.ps1     # bu sisteme uygun programı indirir ve `skillbook install`'u çalıştırır
 ├── npm/                        # npm paketi: aynı programın başlatıcısı
 ├── cmd/skillbook/              # tek program: kurulum aracı ve skill'lerin yardımcıları
-├── internal/<ad>/              # programın içinde yaşayan bir yardımcı (Go), testleriyle
+├── internal/<skill>/           # bir skill'in yardımcısı (Go), testleriyle
+├── internal/provider/          # sağlayıcı CLI'ları: bulur, modellerini listeler, küçük modeline sorar
+├── internal/installer/         # `skillbook install` ve `uninstall`
 ├── embed.go                    # skills/ klasörünü programın içine gömer
 ├── skills/
 │   └── <skill>/
 │       ├── SKILL.md            # zorunlu: name + description frontmatter, ardından talimatlar
-│       ├── scripts/ …          # isteğe bağlı: referanslar, şablonlar, henüz programa taşınmamış yardımcılar
+│       ├── references/ …       # isteğe bağlı: skill'in okuduğu dosyalar (referanslar, roller, şablonlar)
 │       ├── README.md           # sadece repoda: GitHub'da görünen doküman
 │       └── CHANGELOG.md        # sadece repoda
-├── tests/<skill>/              # hâlâ Python olan yardımcıların testleri
 ├── docs/<skill>/               # görseller ve diğer doküman dosyaları
 ├── template/                   # yeni skill için başlangıç şablonu
 └── scripts/
@@ -224,10 +224,9 @@ skillbook/
 ## Geliştirme
 
 ```bash
-go test ./...                                             # program: kurulum aracı ve gitcommit
+go test ./...                                             # program: kurulum aracı ve tüm yardımcılar
 go run ./cmd/skillbook install gitcommit --claude         # çalışma kopyandan kur
 python3 scripts/validate.py                               # tüm skill'lerin yapısı ve frontmatter'ı
-for d in tests/*/; do python3 -m unittest discover -s "$d"; done   # hâlâ Python olan yardımcılar
 ```
 
 Sürümü `release` iş akışı çıkarır: bir etiket gönder (`v1.2.3`) ya da Actions sayfasından sürüm

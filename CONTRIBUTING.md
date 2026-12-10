@@ -45,9 +45,9 @@ Each skill has its own contributing notes, for example
   clearly. A frontmatter field one of them does not know (for example `disable-model-invocation`)
   must not be the only thing a rule rests on: say it in the description too.
 - **No runtime to install.** A skill's helper is part of the skillbook program: Go, standard
-  library only, no cgo, so that one machine builds it for Linux, macOS and Windows on x86-64 and
-  arm64. `agentack`, `deepsearch` and `worklog` still have Python helpers (standard library
-  only, 3.8+) with tests in `tests/<skill>/`; they are being moved, so do not add new ones.
+  library where it can be, no cgo, so that one machine builds it for Linux, macOS and Windows on x86-64 and
+  arm64. A new dependency needs a reason a reader of `go.mod` would accept, and must be pure
+  Go (today there is one: SQLite for `worklog`). No Python, Node or shell helpers.
 - **Windows counts.** Use `filepath`, do not assume a Unix tool is on `PATH`, keep command lines
   short. CI runs the Go tests on Windows.
 - **`install.sh` is POSIX sh**, not bash, and `install.ps1` runs on Windows PowerShell 5.1. They

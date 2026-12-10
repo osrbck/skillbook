@@ -3,9 +3,36 @@
 Changes to the repository itself (installer, layout, tooling). Each skill keeps its own changelog
 in `skills/<skill>/CHANGELOG.md`.
 
-Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
+Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Since 0.3.0 the repository has
+versions: a version is a release of the skillbook program, on GitHub and on npm.
 
 ## [Unreleased]
+
+### Changed
+- Every skill's helper is part of the skillbook program now: `worklog`, `deepsearch` and
+  `agentack` followed `gitcommit` (`skillbook worklog …`, `skillbook deepsearch …`,
+  `skillbook agentack …`). No skill needs Python any more, and all four run on Windows as well
+  as macOS and Linux. Each skill's changelog has the details
+- `worklog` 0.3.0: the report is written by the provider's smallest current model, as
+  `gitcommit`'s plan is (see `skills/worklog/CHANGELOG.md`)
+- The code that finds a provider's CLI, lists its models, picks the small one and asks it a
+  question moved out of `gitcommit` into `internal/provider`, which `worklog` shares
+- The program is built with Go 1.26 and has one dependency outside the standard library:
+  `modernc.org/sqlite`, SQLite in pure Go, which `worklog` needs to read Antigravity and
+  OpenCode sessions. It still needs no C compiler and builds for all six systems from one
+  machine. With every helper and SQLite inside, a binary is about 12 MB (it was 4)
+- `skillbook install` says so when a Claude Code status line still calls agentack's old Python
+  helper, and how to point it at the program
+- CI no longer runs Python tests; the `go` job covers every helper. `scripts/validate.py` (the
+  check of a skill's structure) is the only Python left, and it is a tool for contributors
+
+### Fixed
+- A Windows checkout no longer turns line endings into CRLF (`.gitattributes`), which failed
+  the `gofmt` check there and would have changed the skills built into a Windows build
+
+## [0.3.0] - 2026-12-10
+
+The first release of the skillbook program: on GitHub, and on npm as `@osrbck/skillbook`.
 
 ### Added
 - One program, `skillbook`, replaces the bash installer and is where the skills' helpers are

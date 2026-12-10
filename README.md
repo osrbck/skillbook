@@ -36,15 +36,14 @@ the one that suits your machine:
 | Same command on every system | yes | one for macOS and Linux, one for Windows |
 | Downloads from | the npm registry | GitHub releases, checked against `SHA256SUMS` |
 
-There is nothing to clone or build, and installing needs no Python.
+There is nothing to clone or build, and neither installing nor any skill needs Python, Node or
+another runtime on the machine: every skill's helper is part of the program.
 
 ### Before you start
 
 - **An agent:** Claude Code, Codex, Antigravity or Kiro, started at least once so that its
   folder exists (that is how skillbook finds it).
-- **git**, for the `gitcommit` skill.
-- **Python 3.8+**, only for `agentack`, `deepsearch` and `worklog`: their helpers still run on
-  it (standard library only) until they are moved into the program. `gitcommit` needs none.
+- **git**, for the `gitcommit` skill; `worklog` and `agentack` use it too when it is there.
 - A build exists for **Linux, macOS and Windows**, each on **x86-64 and arm64** (Apple silicon,
   Windows on Arm, Raspberry Pi and other 64-bit Arm Linux included).
 
@@ -185,7 +184,7 @@ globally).
   `.exe` on Windows), make it executable on macOS and Linux (`chmod +x skillbook-darwin-arm64`)
   and run it with `install`. A file downloaded with a browser is not signed, so Windows
   SmartScreen and macOS Gatekeeper ask before they run it; the two options above avoid that.
-- **With Go:** `go install github.com/osrbck/skillbook/cmd/skillbook@latest`, then
+- **With Go** (1.26 or newer): `go install github.com/osrbck/skillbook/cmd/skillbook@latest`, then
   `skillbook install`.
 
 ### If something goes wrong
@@ -206,15 +205,16 @@ skillbook/
 ├── install.sh, install.ps1     # download the program for this system and run `skillbook install`
 ├── npm/                        # the npm package: a launcher for the same program
 ├── cmd/skillbook/              # the one program: the installer and the skills' helpers
-├── internal/<name>/            # a helper that lives in the program (Go), with its tests
+├── internal/<skill>/           # a skill's helper (Go), with its tests
+├── internal/provider/          # the providers' CLIs: find one, list its models, ask its small model
+├── internal/installer/         # `skillbook install` and `uninstall`
 ├── embed.go                    # builds skills/ into the program
 ├── skills/
 │   └── <skill>/
 │       ├── SKILL.md            # required: name + description frontmatter, then instructions
-│       ├── scripts/ …          # optional: references, templates, helpers not moved into the program yet
+│       ├── references/ …       # optional: files the skill reads (references, roles, templates)
 │       ├── README.md           # repo-only: docs shown on GitHub
 │       └── CHANGELOG.md        # repo-only
-├── tests/<skill>/              # tests of the helpers that are still Python
 ├── docs/<skill>/               # images and other docs assets
 ├── template/                   # starting point for a new skill
 └── scripts/
@@ -225,10 +225,9 @@ skillbook/
 ## Development
 
 ```bash
-go test ./...                                             # the program: installer and gitcommit
+go test ./...                                             # the program: the installer and every helper
 go run ./cmd/skillbook install gitcommit --claude         # install from your working copy
 python3 scripts/validate.py                               # structure and frontmatter of every skill
-for d in tests/*/; do python3 -m unittest discover -s "$d"; done   # the helpers that are still Python
 ```
 
 A release is built by the `release` workflow: push a tag (`v1.2.3`), or start it from the
