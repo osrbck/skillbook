@@ -5,6 +5,21 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) · [Semantic Ve
 ## [Unreleased]
 
 ### Changed
+- The helper is rewritten in Go and is now part of the skillbook program
+  (`skillbook gitcommit …`, helper version 0.3.0). The skill no longer needs Python, and runs on
+  Windows as well as macOS and Linux, on x86-64 and arm64. Behaviour, flags, report and JSON are
+  the same: the old Python test suite was run against the new program before it was retired,
+  and the tests now live in `internal/gitcommit`
+- The silent password program a push uses is the helper itself, not `/usr/bin/true`, so the
+  guard against an unasked password window works on Windows too
+- Flags and paths may come in any order (`commit a.txt --subject …`); everything after `--` is
+  a path
+- `git add` is given its paths in pieces by length as well as by count, to stay under the
+  Windows command-line limit. For the same reason the diff shown to Antigravity's model, which
+  takes its prompt as an argument, is smaller on Windows
+
+### Fixed
+- An empty line in a diff was counted as a changed line when the prompt sized the work
 - In Antigravity the plan is written by Gemini 4 Hydrogen where `agy models` lists it and no
   Flash-Lite is listed, before 3.8 Flash. Hydrogen is Gemini 4's small model and agentack
   already uses it for mechanical work; a dry run with `gemini-4-hydrogen-low` returned a valid

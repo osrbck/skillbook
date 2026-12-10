@@ -12,10 +12,10 @@ user's own name, pushes them and prints a short report. **You do not read diffs,
 or write messages yourself, and you add no words of your own.**
 
 ```bash
-python3 <this skill's directory>/scripts/gitcommit.py run --in <claude|codex|agy|kiro> [flags]
+"{{skillbook}}" gitcommit run --in <claude|codex|agy|kiro> [flags]
 ```
 
-Run it from the project folder. `--in` is the provider you are running in right now:
+Run it from the project folder (in PowerShell, put `& ` in front of the quoted path). `--in` is the provider you are running in right now:
 Claude Code → `claude`, Codex → `codex`, Antigravity → `agy`, Kiro → `kiro`.
 
 ## Flags
