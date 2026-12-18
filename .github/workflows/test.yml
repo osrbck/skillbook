@@ -83,7 +83,9 @@ jobs:
           "$bin" worklog --doctor
           "$bin" deepsearch detect
           "$bin" agentack detect
-          # a skill copied as it is calls the program by name
-          PATH="$(dirname "$bin"):$PATH" sh -c "$(sed -n 's/^\("skillbook" gitcommit\) run .*/\1 --version/p' skills/gitcommit/SKILL.md)"
+          # a skill copied as it is calls the program by name (PATH wants /c/…, not C:/…, on Windows)
+          dir="$(dirname "$bin")"
+          if command -v cygpath >/dev/null 2>&1; then dir="$(cygpath -u "$dir")"; fi
+          PATH="$dir:$PATH" sh -c "$(sed -n 's/^\("skillbook" gitcommit\) run .*/\1 --version/p' skills/gitcommit/SKILL.md)"
           "$bin" uninstall
           test ! -e "$home/.claude/skills/gitcommit"
