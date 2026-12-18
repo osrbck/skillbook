@@ -4,6 +4,9 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) · [Semantic Ve
 
 ## [Unreleased]
 
+### Added
+- **OpenCode (`opencode`) provider:** runs headless via `opencode run --format json --archived --auto --standalone --model <provider>/<model>` (with `--agent plan` for read-only runs and prompt on stdin), reads available `provider/model` slugs from `opencode models`, and enables using custom OpenAI-compatible or local LLM providers configured in OpenCode.
+
 ### Changed
 - Codex's S3 and S4 default to GPT-6.3 Astra (released 2026-12-11); the listing still picks
   the newest Astra an account has, so GPT-6.2 Astra serves where 6.3 is missing. Ratings are

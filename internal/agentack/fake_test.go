@@ -22,7 +22,7 @@ import (
 const fakeEnv = "AGENTACK_TEST_"
 
 var fakeKeys = map[string]string{"claude": "CLAUDE", "codex": "CODEX", "agy": "AGY", "cursor-agent": "CURSOR",
-	"kiro-cli": "KIRO", "planted": "PLANTED"}
+	"kiro-cli": "KIRO", "opencode": "OPENCODE", "planted": "PLANTED"}
 
 var png = append([]byte("\x89PNG\r\n\x1a\n"), []byte(strings.Repeat("0", 32))...)
 
@@ -76,12 +76,16 @@ func fakeCLI(name string, args []string) int {
 		fmt.Println(strings.ReplaceAll(fakeSetting("AGY_MODELS", "gemini-4-neon-high,gemini-4-neon-medium,gemini-4-neon-low,"+
 			"gemini-3.1-pro-high,gemini-3.8-flash-medium,gemini-3.8-flash-high,gemini-3.5-flash-lite"), ",", "\n"))
 		return 0
+	case name == "opencode" && first == "models":
+		fmt.Println(strings.ReplaceAll(fakeSetting("OPENCODE_MODELS",
+			"ollama/qwen3-coder,ollama/qwen3-embedding-8b,opencode/mimo-flash-free"), ",", "\n"))
+		return 0
 	case name == "codex" && first == "app-server":
 		return fakeAppServer(say)
 	}
 
 	prompt := value("-p", "")
-	if name == "claude" || name == "codex" || name == "kiro-cli" {
+	if name == "claude" || name == "codex" || name == "kiro-cli" || name == "opencode" {
 		data, _ := io.ReadAll(os.Stdin)
 		prompt = string(data)
 	}
@@ -95,6 +99,9 @@ func fakeCLI(name string, args []string) int {
 		}
 		if name == "claude" {
 			say(map[string]any{"result": "API Error: " + text, "is_error": true})
+		} else if name == "opencode" {
+			say(map[string]any{"type": "error", "error": map[string]any{"type": "provider.no-route",
+				"message": "Model unavailable: " + model}})
 		} else {
 			fmt.Fprintln(os.Stderr, "Error: "+text)
 		}
@@ -114,6 +121,8 @@ func fakeCLI(name string, args []string) int {
 		text := "You've hit your usage limit. Try again in 45 minutes."
 		if name == "claude" {
 			say(map[string]any{"result": text, "is_error": true})
+		} else if name == "opencode" {
+			say(map[string]any{"type": "error", "error": map[string]any{"type": "rate_limit", "message": text}})
 		} else {
 			fmt.Fprintln(os.Stderr, text)
 		}
@@ -136,6 +145,10 @@ func fakeCLI(name string, args []string) int {
 		say(map[string]any{"status": "OK", "response": answer})
 	case "cursor-agent":
 		say(map[string]any{"result": answer})
+	case "opencode":
+		say(map[string]any{"type": "step_start", "part": map[string]any{"type": "step-start", "messageID": "msg_1"}})
+		say(map[string]any{"type": "text", "part": map[string]any{"type": "text", "messageID": "msg_1", "text": answer}})
+		say(map[string]any{"type": "step_finish", "part": map[string]any{"type": "step-finish", "reason": "stop"}})
 	default:
 		fmt.Println("\x1b[32m" + answer + "\x1b[0m")
 	}

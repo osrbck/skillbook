@@ -173,6 +173,9 @@ func nextSteps(cfg *Obj, project string) []*Obj {
 	if contains(active, "cursor") {
 		steps = append(steps, info("Cursor usage cannot be measured; it is switched away from only after it reports a limit."))
 	}
+	if contains(active, "opencode") {
+		steps = append(steps, info("OpenCode usage cannot be measured; it is switched away from only after it reports a limit."))
+	}
 	return steps
 }
 

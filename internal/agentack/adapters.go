@@ -16,10 +16,10 @@ import (
 
 // The five agent CLIs: how each is found, run headless and read.
 
-var providerNames = []string{"claude", "codex", "agy", "cursor", "kiro"}
+var providerNames = []string{"claude", "codex", "agy", "cursor", "kiro", "opencode"}
 
 var providers = map[string]*provider{
-	"claude": claude(), "codex": codex(), "agy": antigravity(), "cursor": cursor(), "kiro": kiro(),
+	"claude": claude(), "codex": codex(), "agy": antigravity(), "cursor": cursor(), "kiro": kiro(), "opencode": opencode(),
 }
 
 func fileInHome(parts ...string) bool {
@@ -502,4 +502,114 @@ func kiroUsage(text string, today time.Time) *Obj {
 		}
 	}
 	return obj("windows", obj("month", obj("used", used, "resets_at", resets)))
+}
+
+// -- OpenCode ----------------------------------------------------------------------------------
+
+func opencode() *provider {
+	p := &provider{
+		name: "opencode", label: "OpenCode", vendor: "opencode",
+		bins:  []string{"opencode"},
+		tiers: map[string]*Obj{},
+		match: map[string][][]string{
+			"S4": {{"fable"}, {"opus"}, {"astra"}, {"carbon"}, {"karbon"}},
+			"S3": {{"opus"}, {"astra"}, {"neon"}, {"sonnet"}, {"3.1-pro"}},
+			"S2": {{"sonnet"}, {"sol"}, {"coder"}, {"qwen"}, {"deepseek"}, {"glm"}, {"llama"}, {"big-pickle"}},
+			"S1": {{"haiku"}, {"luna"}, {"hydrogen"}, {"flash"}, {"mini"}, {"nano"}, {"free"}},
+		},
+		never:        []string{"embed", "rerank", "ocr", "asr", "guard", "tts", "whisper", "voxcpm"},
+		ratings:      map[string]int{"backend": 3, "frontend": 3, "test": 3, "mechanical": 3}, // not yet rated
+		probeMinutes: 5,
+		signIn:       "opencode auth login (or configure a custom provider in opencode.json)",
+		docs:         "https://opencode.ai/docs/cli/",
+		notes: "Supports any provider configured in OpenCode, including local and custom OpenAI-compatible " +
+			"endpoints. Model slugs (`provider/model`) are read from `opencode models`; override any tier " +
+			"with `setup --model opencode:S2=<provider>/<model>`.",
+		listModels: func(binary string) []string {
+			code, out := run(15*time.Second, binary, "models")
+			if code != 0 {
+				return nil
+			}
+			return opencodeModels(out)
+		},
+		command: func(binary string, spec *Obj, mode, prompt, cwd, outFile string) ([]string, *string) {
+			model := spec.str("model")
+			if effort := spec.str("effort"); effort != "" && !strings.Contains(model, "#") {
+				model += "#" + effort
+			}
+			argv := []string{binary, "run", "--format", "json", "--archived", "--auto", "--standalone", "--model", model}
+			if mode != "write" {
+				argv = append(argv, "--agent", "plan")
+			}
+			return argv, &prompt
+		},
+		final: opencodeFinal,
+	}
+	p.auth = func(binary string) string { return okWhen(len(p.models(binary)) > 0) }
+	return p
+}
+
+// opencodeModels reads `provider/model` slugs from `opencode models` output.
+func opencodeModels(out string) []string {
+	var found []string
+	for _, ln := range lines(ansi.ReplaceAllString(out, "")) {
+		s := strings.TrimSpace(ln)
+		if strings.Contains(s, "/") && !strings.ContainsAny(s, " \t") {
+			found = append(found, s)
+		}
+	}
+	sort.Strings(found)
+	return uniq(found)
+}
+
+// opencodeFinal extracts the final assistant message or error from `opencode run --format json`
+// newline-delimited JSON events.
+func opencodeFinal(stdout, outFile string) (string, bool) {
+	clean := ansi.ReplaceAllString(stdout, "")
+	var (
+		sawJSON   bool
+		lastMsgID string
+		chunks    []string
+	)
+	for _, ln := range lines(clean) {
+		s := strings.TrimSpace(ln)
+		if !strings.HasPrefix(s, "{") {
+			continue
+		}
+		ev := parseObject(s)
+		if ev == nil {
+			continue
+		}
+		sawJSON = true
+		switch ev.str("type") {
+		case "error":
+			errObj := ev.obj("error")
+			msg := errObj.str("message")
+			if msg == "" {
+				msg = errObj.obj("data").str("message")
+			}
+			if msg == "" {
+				msg = or(said(ev.get("error")), or(said(ev.get("message")), dumps(ev)))
+			}
+			return strings.TrimSpace(msg), true
+		case "text":
+			part := ev.obj("part")
+			chunk := part.str("text")
+			if chunk == "" {
+				chunk = said(ev.get("text"))
+			}
+			if chunk == "" {
+				continue
+			}
+			if id := part.str("messageID"); id != "" && id != lastMsgID {
+				lastMsgID = id
+				chunks = nil
+			}
+			chunks = append(chunks, chunk)
+		}
+	}
+	if sawJSON {
+		return strings.TrimSpace(strings.Join(chunks, "")), false
+	}
+	return strings.TrimSpace(clean), false
 }

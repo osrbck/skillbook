@@ -389,7 +389,7 @@ func stepTexts(data M) string {
 func TestDetectFindsAll(t *testing.T) {
 	k := setup(t)
 	_, d := k.run("detect")
-	k.eq(names(d["providers"], "name", func(p M) bool { return p["installed"] == true }), []string{"agy", "claude", "codex", "cursor", "kiro"})
+	k.eq(names(d["providers"], "name", func(p M) bool { return p["installed"] == true }), []string{"agy", "claude", "codex", "cursor", "kiro", "opencode"})
 	k.eq(d["configured"], false)
 }
 
@@ -699,7 +699,8 @@ func TestFallbackMeasurementGapsAreExplained(t *testing.T) {
 func TestEachProviderRunsAndReturnsText(t *testing.T) {
 	k := setup(t)
 	for _, p := range [][3]string{{"codex", "codex", "gpt-6.1-sol"}, {"agy", "agy", "gemini-4-neon-medium"},
-		{"cursor", "cursor-agent", "cursor-composer-2-5"}, {"kiro", "kiro-cli", "auto"}, {"claude", "claude", "sonnet"}} {
+		{"cursor", "cursor-agent", "cursor-composer-2-5"}, {"kiro", "kiro-cli", "auto"},
+		{"opencode", "opencode", "ollama/qwen3-coder"}, {"claude", "claude", "sonnet"}} {
 		k.providers(p[0], "--reset")
 		row := k.work(nil, "be-go")
 		k.eq(row["status"], "done", row)
@@ -714,6 +715,9 @@ func TestEachProviderRunsAndReturnsText(t *testing.T) {
 	k.yes(contains(texts(calls["codex"]["argv"]), `model_reasoning_effort="medium"`))
 	k.yes(contains(texts(calls["cursor-agent"]["argv"]), "--force"))
 	k.yes(contains(texts(calls["claude"]["argv"]), "acceptEdits"))
+	k.yes(contains(texts(calls["opencode"]["argv"]), "--auto"))
+	k.yes(contains(texts(calls["opencode"]["argv"]), "--archived"))
+	k.yes(contains(texts(calls["opencode"]["argv"]), "--standalone"))
 }
 
 func TestReadOnlyRoles(t *testing.T) {
@@ -1625,4 +1629,51 @@ func TestTargetsAndSectionsAreReadWithoutLookAhead(t *testing.T) {
 	eq(resetMinutes("nothing in here"), 0)
 	usage := kiroUsage("Monthly credits:\n███ 96% (resets on 12/01)\n(48.00 of 50 covered in plan)", time.Date(2026, 12, 10, 0, 0, 0, 0, time.UTC))
 	eq(dumps(usage), `{"windows": {"month": {"used": 96.0, "resets_at": "2027-12-01T00:00:00+00:00"}}}`)
+}
+
+func TestOpenCodeProvider(t *testing.T) {
+	k := setup(t)
+	// Setup resolves S2/S1 from `opencode models` and ignores embedding/utility models.
+	d := k.providers("opencode")
+	k.eq(primary(d, "backend"), "opencode:ollama/qwen3-coder")
+	k.eq(primary(d, "scout"), "opencode:opencode/mimo-flash-free")
+
+	// Read-only role passes `--agent plan` and marks the prompt read-only.
+	row := k.work(nil, "reviewer")
+	k.eq(row["status"], "done", row)
+	log := k.fakeLog()
+	call := log[len(log)-1]
+	k.eq(call["cli"], "opencode")
+	k.yes(contains(texts(call["argv"]), "--agent"))
+	k.yes(contains(texts(call["argv"]), "plan"))
+	k.eq(call["prompt_read_only"], true)
+
+	// Usage-limit error emitted as JSON error event sets status to "limit".
+	row = k.work(M{fakeEnv + "OPENCODE": "limit"}, "be-go")
+	k.eq(row["status"], "limit", row)
+
+	// Custom model override with effort maps to `provider/model#effort`, and unavailable models fail cleanly.
+	k.providers("opencode", "--model", "opencode:S2=local/custom-llm@high")
+	row = k.work(nil, "be-go")
+	k.eq(row["status"], "done", row)
+	log = k.fakeLog()
+	k.yes(contains(texts(log[len(log)-1]["argv"]), "local/custom-llm#high"))
+
+	row = k.work(M{fakeEnv + "OPENCODE_NO_MODELS": "local/custom-llm#high"}, "be-go")
+	k.eq([]any{row["status"], row["switched"], row["substituted"], row["model"]},
+		[]any{"done", true, true, "opencode/mimo-flash-free"})
+
+	row = k.work(M{fakeEnv + "OPENCODE_NO_MODELS": "local/custom-llm#high,opencode/mimo-flash-free"}, "be-go")
+	k.eq(row["status"], "no_model", row)
+
+	// Unit check: opencodeFinal picks the last message's text and surfaces error events.
+	msg, failed := opencodeFinal(
+		`{"type":"text","part":{"messageID":"m1","text":"checking..."}}`+"\n"+
+			`{"type":"text","part":{"messageID":"m2","text":"final "}}`+"\n"+
+			`{"type":"text","part":{"messageID":"m2","text":"answer"}}`+"\n"+
+			`{"type":"step_finish","part":{"reason":"stop"}}`, "")
+	k.eq([]any{msg, failed}, []any{"final answer", false})
+	msg, failed = opencodeFinal(
+		`{"type":"error","error":{"type":"provider.no-route","message":"Model unavailable: x/y"}}`, "")
+	k.eq([]any{msg, failed}, []any{"Model unavailable: x/y", true})
 }

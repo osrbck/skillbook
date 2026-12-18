@@ -22,6 +22,7 @@ selected provider.
 | `agy` Antigravity | Gemini 4 Carbon, else Neon | Gemini 4 Neon | Gemini 4 Neon (medium) | Gemini 4 Hydrogen | yes (app, IDE, CLI) |
 | `cursor` Cursor | — name one | — name one | Composer | Auto | no |
 | `kiro` Kiro | — name one | — name one | Auto | Auto | yes (IDE and CLI), on a named Opus-class model |
+| `opencode` OpenCode | from `opencode models` | from `opencode models` | from `opencode models` | from `opencode models` | no |
 
 - On Codex, Astra is the plan-and-review model as well as the decider: it is the model on a par
   with Opus. Decisions use high reasoning effort, planning and review medium. Sol builds. On an
@@ -42,6 +43,10 @@ selected provider.
   provider that is weak at a kind of work is used for it only when nothing better is available.
 - Model names change. Override any cell: `setup --model codex:S2=gpt-6.2-sol@low`. A default that
   could not be checked against the CLI's own model list is marked `unverified` in the config.
+- OpenCode exposes whatever providers are configured in your OpenCode setup — including local or
+  custom OpenAI-compatible endpoints (Ollama, vLLM, LiteLLM). Slugs (`provider/model`) are read
+  from `opencode models` (filtering out embedding/OCR/ASR/guard utility models), and any tier can
+  be pointed at a specific model with `setup --model opencode:S2=<provider>/<model>[@variant]`.
 
 ## Briefing styles
 
@@ -121,6 +126,7 @@ status line command) is ignored, and `roster` says which.
 | agy | `agy -p PROMPT --model SLUG --output-format json --dangerously-skip-permissions` | checked after the run | your existing `agy` login |
 | cursor | `agent -p PROMPT --model M --output-format json [--force]` | no `--force` | `CURSOR_API_KEY` or login |
 | kiro | `kiro-cli chat --v3 --no-interactive --trust-all-tools --model M` (prompt on stdin) | checked after the run | your `kiro-cli login` session, or `KIRO_API_KEY` |
+| opencode | `opencode run --format json --archived --auto --standalone --model M` (prompt on stdin) | `--agent plan` | `opencode auth login` or custom provider in `opencode.json` |
 
 - Every read-only run is also verified: if `git status` differs afterwards, the run carries a
   `violation` with the changed files.
