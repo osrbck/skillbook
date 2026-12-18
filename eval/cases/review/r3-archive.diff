@@ -1,0 +1,51 @@
+diff --git a/src/projects/archive.ts b/src/projects/archive.ts
+new file mode 100644
+index 0000000..6d2f1c4
+--- /dev/null
++++ b/src/projects/archive.ts
+@@ -0,0 +1,27 @@
++import { ProjectRepository } from "./repository";
++import { AuditLog } from "../audit/log";
++
++const DAY_MS = 24 * 60 * 60 * 1000;
++
++export interface ArchiveResult {
++  archived: number;
++}
++
++/**
++ * Archives every project that has had no activity for `days` days and records each one in the
++ * audit log. Resolves once all of them are archived.
++ */
++export async function archiveInactiveProjects(
++  repo: ProjectRepository,
++  audit: AuditLog,
++  days: number,
++  now: Date = new Date(),
++): Promise<ArchiveResult> {
++  const cutoff = new Date(now.getTime() - days * DAY_MS);
++  const projects = await repo.findInactiveSince(cutoff);
++  projects.forEach(async (project) => {
++    await repo.archive(project.id);
++    await audit.record("project.archived", { projectId: project.id });
++  });
++  return { archived: projects.length };
++}
+diff --git a/src/jobs/nightly.ts b/src/jobs/nightly.ts
+index 91ab3e0..c4d27f8 100644
+--- a/src/jobs/nightly.ts
++++ b/src/jobs/nightly.ts
+@@ -1,10 +1,14 @@
+ import { cleanupSessions } from "../auth/sessions";
++import { archiveInactiveProjects } from "../projects/archive";
+ import { db } from "../db";
++import { auditLog } from "../audit/log";
+ import { logger } from "../logger";
+
+ export async function nightly(): Promise<void> {
+   await cleanupSessions(db);
+-  logger.info("nightly job finished");
++  const { archived } = await archiveInactiveProjects(db.projects, auditLog, 180);
++  logger.info("nightly job finished", { archived });
++  await db.close();
+ }

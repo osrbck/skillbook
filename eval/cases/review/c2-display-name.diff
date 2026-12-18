@@ -1,0 +1,93 @@
+diff --git a/accounts/validation.py b/accounts/validation.py
+index 8c2d1f0..4be7a93 100644
+--- a/accounts/validation.py
++++ b/accounts/validation.py
+@@ -1,9 +1,24 @@
+ import re
++import unicodedata
+
+ USERNAME_RE = re.compile(r"^[a-z0-9_]{3,30}$")
++DISPLAY_NAME_MAX = 50
+
+
+ class ValidationError(ValueError):
+     pass
+
+
+ def validate_username(value: str) -> str:
+     if not USERNAME_RE.fullmatch(value):
+         raise ValidationError("username must be 3 to 30 lower-case letters, digits or _")
+     return value
++
++
++def clean_display_name(value: str) -> str:
++    """Normalises a display name (NFC, inner whitespace collapsed) and checks its length."""
++    name = " ".join(unicodedata.normalize("NFC", value).split())
++    if not name:
++        raise ValidationError("display name must not be empty")
++    if len(name) > DISPLAY_NAME_MAX:
++        raise ValidationError(f"display name must be at most {DISPLAY_NAME_MAX} characters")
++    if any(unicodedata.category(ch) == "Cc" for ch in name):
++        raise ValidationError("display name must not contain control characters")
++    return name
+diff --git a/accounts/forms.py b/accounts/forms.py
+index 1f7e3b2..62a0c9d 100644
+--- a/accounts/forms.py
++++ b/accounts/forms.py
+@@ -1,5 +1,6 @@
+ from django import forms
+ 
++from . import validation
+ from .models import Profile
+ 
+@@ -12,6 +13,12 @@ class ProfileForm(forms.ModelForm):
+         model = Profile
+         fields = ["display_name", "bio"]
+
++    def clean_display_name(self):
++        try:
++            return validation.clean_display_name(self.cleaned_data["display_name"])
++        except validation.ValidationError as e:
++            raise forms.ValidationError(str(e))
++
+     def clean_bio(self):
+         return self.cleaned_data["bio"].strip()
+diff --git a/accounts/tests/test_validation.py b/accounts/tests/test_validation.py
+index 5d0e8c4..a91f2b7 100644
+--- a/accounts/tests/test_validation.py
++++ b/accounts/tests/test_validation.py
+@@ -1,4 +1,5 @@
+ import pytest
+-from accounts.validation import ValidationError, validate_username
++from accounts.validation import (DISPLAY_NAME_MAX, ValidationError, clean_display_name,
++                                 validate_username)
+
+
+@@ -14,3 +15,27 @@ def test_username_rejects_upper_case():
+     with pytest.raises(ValidationError):
+         validate_username("Ada")
++
++
++def test_display_name_collapses_whitespace():
++    assert clean_display_name("  Ada \t Lovelace \n") == "Ada Lovelace"
++
++
++def test_display_name_is_nfc():
++    assert clean_display_name("Zoë") == "Zoë"
++
++
++@pytest.mark.parametrize("value", ["", "   ", "\n\t"])
++def test_display_name_rejects_empty(value):
++    with pytest.raises(ValidationError):
++        clean_display_name(value)
++
++
++def test_display_name_length_limit():
++    assert clean_display_name("a" * DISPLAY_NAME_MAX) == "a" * DISPLAY_NAME_MAX
++    with pytest.raises(ValidationError):
++        clean_display_name("a" * (DISPLAY_NAME_MAX + 1))
++
++
++def test_display_name_rejects_control_characters():
++    with pytest.raises(ValidationError):
++        clean_display_name("Ada\u0007")

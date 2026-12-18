@@ -1,0 +1,157 @@
+{
+  "cases": [
+    {
+      "id": "go-1",
+      "repo": "https://github.com/spf13/cobra",
+      "language": "Go",
+      "license": "Apache-2.0",
+      "base": "746ef07158728502482cea9f880a6f4b21ef29a9",
+      "commits": [
+        "ad460ea8f249db69c943a365fb84f3a59042d54e",
+        "adbc8813901bba65827259daa8e22ff94ec1f30e"
+      ]
+    },
+    {
+      "id": "go-2",
+      "repo": "https://github.com/spf13/cobra",
+      "language": "Go",
+      "license": "Apache-2.0",
+      "base": "61968e893eee2f27696c2fbc8e34fa5c4afaf7c4",
+      "commits": [
+        "85c12c2201a7d2bb8d2a731d41cfd8557a025c90",
+        "f2878bab8c96afd6e36968af96343b35dbb82a82",
+        "746ef07158728502482cea9f880a6f4b21ef29a9"
+      ]
+    },
+    {
+      "id": "python-1",
+      "repo": "https://github.com/pallets/click",
+      "language": "Python",
+      "license": "BSD-3-Clause",
+      "base": "c12397bcc06f923e45b1779031ea91365f07b19e",
+      "commits": [
+        "0fde8db332b13ea7e9218d895b70ea16ce301930",
+        "4e32cda76eaf0026f58cf70d060a255ebd486e0a",
+        "0ba0f958969076b1c7bff3dc7a3bbb27007d3762",
+        "1ef22c0d2d94b7d52c0d17a80f09ee2e0a85e8f4"
+      ]
+    },
+    {
+      "id": "python-2",
+      "repo": "https://github.com/pallets/click",
+      "language": "Python",
+      "license": "BSD-3-Clause",
+      "base": "a391797d00d2ef32ebc4fb0034462a2ec5e6d3d4",
+      "commits": [
+        "182944f90a0103b87570dbc5a55eff873ca9a4c2",
+        "1103c5cac2a9336dad3b4b5ce1a25a0bcff49ec0",
+        "18400b2495347c684c8182f775b4aaec0838cc0e",
+        "700798252a509ca57bc7a12f7aa7fd67f9f8fd25",
+        "47cc96fb1fcaca88f55c1937afc50ba518d0ca8a"
+      ]
+    },
+    {
+      "id": "typescript-1",
+      "repo": "https://github.com/sindresorhus/ky",
+      "language": "TypeScript",
+      "license": "MIT",
+      "base": "a5ed57b1898d5eba75f1b0ffc8752518a75e0f07",
+      "commits": [
+        "d93adf85d1a992eb3b0390200c7d19e37d16b890",
+        "d9ddb03b444cbb6c10601003ede9269f3885a665"
+      ]
+    },
+    {
+      "id": "typescript-2",
+      "repo": "https://github.com/sindresorhus/ky",
+      "language": "TypeScript",
+      "license": "MIT",
+      "base": "3ded2aad45a1ef06eef5a91e3d853dd056376bf6",
+      "commits": [
+        "55599c89809c83bdae7f56b56ac8e2a5bd57b8d3",
+        "13c8da559c940c4abd9c741a56ea4603c25a0383",
+        "7f0137dc42bbebc8652649a8139065c0dd4dff0b"
+      ]
+    },
+    {
+      "id": "rust-1",
+      "repo": "https://github.com/BurntSushi/ripgrep",
+      "language": "Rust",
+      "license": "MIT OR Unlicense",
+      "base": "b674410666d5aa3fd66c9d4683791ae811fe4fae",
+      "commits": [
+        "c4fc789beded6b4ad1232e5b0a66c99ee06dd282",
+        "669cb4c755db20b26c3af3d923c042ae224c7496",
+        "4a51093f78bfbef86d89275f4916fd6b6039fe9e",
+        "3e85c6c148fdce38a99ceeb9d2780dc7b03b4a4f"
+      ]
+    },
+    {
+      "id": "rust-2",
+      "repo": "https://github.com/BurntSushi/ripgrep",
+      "language": "Rust",
+      "license": "MIT OR Unlicense",
+      "base": "d095d52d8850cf0ee2afd5ad8fcf23c0e139518c",
+      "commits": [
+        "8493ee39ef5de51e8ecaddd1c1f26532b25111c4",
+        "574b20493bcf6f20c1aea43d4b3b9952fc3ee17f",
+        "9c49a258944543082630246983b373525bb9f851",
+        "0856f3971e9f0bd987282dfec64494e9e03e860d",
+        "b674410666d5aa3fd66c9d4683791ae811fe4fae"
+      ]
+    },
+    {
+      "id": "ruby-1",
+      "repo": "https://github.com/rack/rack",
+      "language": "Ruby",
+      "license": "MIT",
+      "base": "fa949f88c251e8927470d44c7cd35c84fadac551",
+      "commits": [
+        "b432304e8ddc23cc98564d2a8365827b59a835bd",
+        "e2fd6b09911d55d08b1f08914044d328f7b4ac1c"
+      ]
+    },
+    {
+      "id": "ruby-2",
+      "repo": "https://github.com/rack/rack",
+      "language": "Ruby",
+      "license": "MIT",
+      "base": "fc225876040645bbb03d6f03b13703389ace53ff",
+      "commits": [
+        "e72e0238855d4755b2c937419a2f555f84333b0e",
+        "addd20bcdf2c9188c63706a7c55855f4fe42b630",
+        "fa949f88c251e8927470d44c7cd35c84fadac551"
+      ]
+    },
+    {
+      "id": "c-1",
+      "repo": "https://github.com/jqlang/jq",
+      "language": "C",
+      "license": "MIT",
+      "base": "74c46239b923b3cd126d6ed307e42b9b4be2d0ab",
+      "commits": [
+        "70c9dc516fc3b92f8fb9721dba2fde32642fdbd6",
+        "58c0d615c76ee411e08b54d69af05ca5fc36fdfc",
+        "77953d8c8d8ff45a9cac5e1d573fa4dffe76938c",
+        "2ec4c2cdb17d57b99df704c07f11c264b5ddd4f1"
+      ]
+    },
+    {
+      "id": "c-2",
+      "repo": "https://github.com/jqlang/jq",
+      "language": "C",
+      "license": "MIT",
+      "base": "175b8e3c510ecf3b58debf866663a25e216da053",
+      "commits": [
+        "4b45d6c1ba914f29bcb9ee0d6988087340159dfb",
+        "94b00aa807a51a8f97bc9345c03e32982e344678",
+        "e440cccc0a685d7e7879108b3abcdb3ed0c85b5d",
+        "49fbca1242c7f46f00b849de76565764e0254a03",
+        "53bbd4a3f975593c2514ddf5bb221ec9d0859594"
+      ]
+    }
+  ],
+  "cutoff": "2026-12-01T00:00:00Z",
+  "notes": null,
+  "rule": "see eval/README.md, How the gitcommit cases were chosen"
+}

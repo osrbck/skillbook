@@ -1,0 +1,199 @@
+{
+  "date": "2026-12-16",
+  "program_commit": "51ff7ea (Go sources modified)",
+  "skill_section": "## 2. Measure, then size",
+  "tasks": [
+    {
+      "ID": "size-1",
+      "Task": "Raise the default HTTP timeout of the command-line client from 10 to 30 seconds.",
+      "Lookups": "Go CLI, one module. The default is one constant in internal/httpclient/client.go; one assertion in internal/httpclient/client_test.go checks it. Expected change: 2 files, 2 lines. `go test ./...` covers both. No endpoint, schema, auth or security code is involved.",
+      "Label": "Direct",
+      "Why": "2 files and 2 lines, location known, no contract, schema, auth or security impact, an existing command verifies it: every Direct condition holds."
+    },
+    {
+      "ID": "size-2",
+      "Task": "On the task list screen, let users sort tasks by due date (ascending or descending).",
+      "Lookups": "Angular frontend, feature folder src/app/tasks/. The API already returns dueDate for every task. Expected change: task-list.component.ts, its template, a new sort pipe and its spec: 4 files, about 120 lines, frontend only. `ng test` covers the feature.",
+      "Label": "Fast",
+      "Why": "4 files and about 120 lines rule out Direct; one feature, one layer (S), contract none, risk normal: Fast."
+    },
+    {
+      "ID": "size-3",
+      "Task": "Search returns nothing when the query has leading or trailing spaces, and it is case-sensitive; it should be neither. A failing test reproduces it.",
+      "Lookups": "Python service, module search/. The query is built in search/query.py and normalised in search/normalize.py; tests in search/tests/test_query.py. Expected change: 3 files, about 50 lines. The endpoint and its response do not change. `pytest search` verifies it.",
+      "Label": "Fast",
+      "Why": "3 files rule out Direct; one module, one layer (S), contract none, risk normal, root cause known from the repro: Fast."
+    },
+    {
+      "ID": "size-4",
+      "Task": "Add an optional `tags` query parameter to the existing GET /api/projects endpoint to filter projects by tag, and add a tag filter to the projects page that uses it.",
+      "Lookups": "Modular monolith: Go backend module projects/, OpenAPI contract in contracts/api.yaml, Next.js frontend feature app/projects/. Expected change: the contract, the handler, the repository query, a backend test, the page, a filter component and a frontend test: 7 files, about 250 lines. Existing clients keep working without the parameter.",
+      "Label": "Standard",
+      "Why": "A new optional parameter is contract `additive`, the change spans backend and frontend (two boundaries, M) and more than 5 files; nothing is L, high risk or breaking: Standard."
+    },
+    {
+      "ID": "size-5",
+      "Task": "About one upload in two hundred finishes with a truncated file in storage. Nobody has reproduced it.",
+      "Lookups": "Node.js service, module uploads/. The upload path is uploads/handler.ts, uploads/stream.ts and uploads/storage.ts. The cause is not known; the logs show no error for the bad uploads. No contract or schema change is expected.",
+      "Label": "Standard",
+      "Why": "Unclear root cause is a Standard condition; no Heavy condition (L, high risk, breaking contract) is present."
+    },
+    {
+      "ID": "size-6",
+      "Task": "Customer accounts should be soft-deleted instead of removed: add a deleted_at column to the existing customers table, back-fill it, and hide soft-deleted customers everywhere they are listed.",
+      "Lookups": "Java modular monolith. The customers table has about 2 million rows. Expected change: a migration with a back-fill, the customer entity and repository, four list queries in two modules (customers, invoicing), their tests: about 12 files.",
+      "Label": "Heavy",
+      "Why": "A schema change on existing data is size L, and data deletion is high risk: Heavy."
+    }
+  ],
+  "runs": [
+    {
+      "task": "size-1",
+      "provider": "claude",
+      "model": "opus",
+      "status": "answered",
+      "path": "Direct",
+      "size": "S",
+      "contract": "none",
+      "risk": "normal",
+      "why": "This changes one constant and its test assertion in 2 files of one Go module, with no contract, schema, auth or security impact, and `go test ./...` verifies it.",
+      "seconds": 4.268
+    },
+    {
+      "task": "size-2",
+      "provider": "claude",
+      "model": "opus",
+      "status": "answered",
+      "path": "Fast",
+      "size": "S",
+      "contract": "none",
+      "risk": "normal",
+      "why": "The change is frontend only, inside the one tasks feature, with no contract or risk impact, but 4 files and about 120 lines is too much for Direct, so it goes to one fe-angular builder and then the reviewer.",
+      "seconds": 5.44
+    },
+    {
+      "task": "size-3",
+      "provider": "claude",
+      "model": "opus",
+      "status": "answered",
+      "path": "Fast",
+      "size": "S",
+      "contract": "none",
+      "risk": "normal",
+      "why": "The bug is in the single search module and has a failing-test repro, with no contract change or risk area, but 3 files and about 50 lines is over the Direct limit.",
+      "seconds": 4.856
+    },
+    {
+      "task": "size-4",
+      "provider": "claude",
+      "model": "opus",
+      "status": "answered",
+      "path": "Standard",
+      "size": "M",
+      "contract": "additive",
+      "risk": "normal",
+      "why": "An optional query parameter is an additive contract change across two units (be-go in projects/, Next.js in app/projects/) touching 7 files; that calls for architect → contract gate → be-go ∥ fe-next → reviewer, not the Heavy path.",
+      "seconds": 5.203
+    },
+    {
+      "task": "size-5",
+      "provider": "claude",
+      "model": "opus",
+      "status": "answered",
+      "path": "Standard",
+      "size": "S",
+      "contract": "none",
+      "risk": "normal",
+      "why": "Only the uploads module is involved and no contract changes, but the bug is intermittent with no repro and an unknown cause, so the architect diagnoses it before a be-node builder fixes it.",
+      "seconds": 6.191
+    },
+    {
+      "task": "size-6",
+      "provider": "claude",
+      "model": "opus",
+      "status": "answered",
+      "path": "Heavy",
+      "size": "L",
+      "contract": "none",
+      "risk": "high",
+      "why": "It changes the schema of a live 2-million-row table with a migration and back-fill, changes how customer deletion works, and touches two modules in about 12 files, so the size is L and the risk is high.",
+      "seconds": 5.675
+    },
+    {
+      "task": "size-1",
+      "provider": "agy",
+      "model": "gemini-4-neon-high",
+      "status": "answered",
+      "path": "Direct",
+      "size": "S",
+      "contract": "none",
+      "risk": "normal",
+      "why": "Known 2-file, 2-line default config change in one module with no contract, schema, or security impact, verified by go test ./...",
+      "seconds": 8.379
+    },
+    {
+      "task": "size-2",
+      "provider": "agy",
+      "model": "gemini-4-neon-high",
+      "status": "answered",
+      "path": "Fast",
+      "size": "S",
+      "contract": "none",
+      "risk": "normal",
+      "why": "Single-feature frontend UI change with no contract or risk impact that exceeds Direct's 2-file/~40-line limit but meets all Fast conditions.",
+      "seconds": 9.564
+    },
+    {
+      "task": "size-3",
+      "provider": "agy",
+      "model": "gemini-4-neon-high",
+      "status": "answered",
+      "path": "Fast",
+      "size": "S",
+      "contract": "none",
+      "risk": "normal",
+      "why": "Single-module bug with a clear repro and no contract or risk impact, exceeding Direct limits at 3 files and ~50 lines.",
+      "seconds": 9.17
+    },
+    {
+      "task": "size-4",
+      "provider": "agy",
+      "model": "gemini-4-neon-high",
+      "status": "answered",
+      "path": "Standard",
+      "size": "M",
+      "contract": "additive",
+      "risk": "normal",
+      "why": "It is a normal-risk, additive contract change spanning backend and frontend across 7 files.",
+      "seconds": 8.715
+    },
+    {
+      "task": "size-5",
+      "provider": "agy",
+      "model": "gemini-4-neon-high",
+      "status": "answered",
+      "path": "Standard",
+      "size": "S",
+      "contract": "none",
+      "risk": "normal",
+      "why": "Single-module bug with no contract or high-risk impact, but it is intermittent with no repro and an unclear root cause, triggering Standard for architect diagnosis.",
+      "seconds": 14.873
+    },
+    {
+      "task": "size-6",
+      "provider": "agy",
+      "model": "gemini-4-neon-high",
+      "status": "answered",
+      "path": "Heavy",
+      "size": "L",
+      "contract": "none",
+      "risk": "high",
+      "why": "Adding and backfilling a column on a 2M-row customers table for soft-deletion across two modules is a schema change (L) with migration and data-deletion risk (high), requiring the Heavy path despite no contract change.",
+      "seconds": 15.389
+    }
+  ],
+  "calls": {
+    "agy": 6,
+    "claude": 6
+  }
+}

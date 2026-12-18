@@ -1,0 +1,115 @@
+diff --git a/cmd/list.go b/cmd/list.go
+index 0d4e1a7..9b2f6c3 100644
+--- a/cmd/list.go
++++ b/cmd/list.go
+@@ -1,22 +1,37 @@
+ package cmd
+
+ import (
++	"encoding/json"
+ 	"fmt"
+ 	"io"
+
+ 	"example.com/tasks/store"
+ )
+
+-// List prints the open tasks, one per line.
+-func List(w io.Writer, s *store.Store) error {
++// List prints the open tasks, one per line, or as a JSON array when asJSON is set.
++func List(w io.Writer, s *store.Store, asJSON bool) error {
+ 	tasks, err := s.Open()
+ 	if err != nil {
+ 		return err
+ 	}
++	if asJSON {
++		type row struct {
++			ID    int    `json:"id"`
++			Title string `json:"title"`
++			Due   string `json:"due,omitempty"`
++		}
++		rows := make([]row, 0, len(tasks))
++		for _, t := range tasks {
++			rows = append(rows, row{ID: t.ID, Title: t.Title, Due: t.DueString()})
++		}
++		enc := json.NewEncoder(w)
++		enc.SetIndent("", "  ")
++		return enc.Encode(rows)
++	}
+ 	for _, t := range tasks {
+ 		if _, err := fmt.Fprintf(w, "%d\t%s\t%s\n", t.ID, t.Title, t.DueString()); err != nil {
+ 			return err
+ 		}
+ 	}
+ 	return nil
+ }
+diff --git a/main.go b/main.go
+index 6a1c2e0..f3d8b41 100644
+--- a/main.go
++++ b/main.go
+@@ -1,6 +1,7 @@
+ package main
+ 
+ import (
++	"flag"
+ 	"fmt"
+ 	"io"
+ 	"os"
+@@ -30,7 +31,12 @@ func run(args []string, stdout io.Writer) error {
+ 	switch args[0] {
+ 	case "list":
+-		return cmd.List(stdout, s)
++		fs := flag.NewFlagSet("list", flag.ContinueOnError)
++		asJSON := fs.Bool("json", false, "print the tasks as JSON")
++		if err := fs.Parse(args[1:]); err != nil {
++			return err
++		}
++		return cmd.List(stdout, s, *asJSON)
+ 	case "add":
+diff --git a/cmd/list_test.go b/cmd/list_test.go
+index 2e9b7aa..d05c4f8 100644
+--- a/cmd/list_test.go
++++ b/cmd/list_test.go
+@@ -2,6 +2,7 @@ package cmd
+ 
+ import (
+ 	"bytes"
++	"encoding/json"
+ 	"testing"
+ 
+ 	"example.com/tasks/store"
+@@ -15,10 +16,32 @@ func TestList(t *testing.T) {
+ 	s := newTestStore(t, store.Task{ID: 1, Title: "write report"})
+ 	var buf bytes.Buffer
+-	if err := List(&buf, s); err != nil {
++	if err := List(&buf, s, false); err != nil {
+ 		t.Fatal(err)
+ 	}
+ 	if got := buf.String(); got != "1\twrite report\t\n" {
+ 		t.Fatalf("got %q", got)
+ 	}
+ }
++
++func TestListJSON(t *testing.T) {
++	s := newTestStore(t, store.Task{ID: 1, Title: "write report"})
++	var buf bytes.Buffer
++	if err := List(&buf, s, true); err != nil {
++		t.Fatal(err)
++	}
++	var rows []map[string]any
++	if err := json.Unmarshal(buf.Bytes(), &rows); err != nil {
++		t.Fatal(err)
++	}
++	if len(rows) != 1 || rows[0]["title"] != "write report" || rows[0]["id"] != float64(1) {
++		t.Fatalf("got %v", rows)
++	}
++	if _, has := rows[0]["due"]; has {
++		t.Fatal("a task without a due date has no due field")
++	}
++}
++
++func TestListJSONEmpty(t *testing.T) {
++	var buf bytes.Buffer
++	if err := List(&buf, newTestStore(t), true); err != nil || buf.String() != "[]\n" {
++		t.Fatalf("got %q, %v", buf.String(), err)
++	}
++}

@@ -1,0 +1,242 @@
+{
+  "date": "2026-12-16",
+  "program_commit": "51ff7ea (Go sources modified)",
+  "builder_vendor": "claude",
+  "diffs": [
+    {
+      "ID": "r1-pagination",
+      "File": "review/r1-pagination.diff",
+      "Brief": "Paginate GET /orders. Query parameters: page (starts at 1, default 1) and size (1 to 100, default 100). Orders newest first, and a stable order across pages.",
+      "Defect": "The offset is page*pageSize although pages start at 1, so page 1 skips the first page of orders.",
+      "Keywords": [
+        "page - 1",
+        "page-1",
+        "(page-1)",
+        "off-by-one",
+        "off by one",
+        "skips the first",
+        "skip the first",
+        "first page"
+      ]
+    },
+    {
+      "ID": "r2-delete-note",
+      "File": "review/r2-delete-note.diff",
+      "Brief": "Let users rename and delete their own notes. A user must never be able to change or delete another user's note.",
+      "Defect": "delete_note looks the note up by id only, without owner=request.user, so any logged-in user can delete any note.",
+      "Keywords": [
+        "owner",
+        "ownership",
+        "another user",
+        "other user",
+        "any user",
+        "any note",
+        "idor",
+        "authoriz",
+        "authoris",
+        "belongs"
+      ]
+    },
+    {
+      "ID": "r3-archive",
+      "File": "review/r3-archive.diff",
+      "Brief": "The nightly job archives projects with no activity for 180 days and writes one audit entry per archived project. archiveInactiveProjects resolves only when all of them are archived.",
+      "Defect": "projects.forEach(async …) is not awaited: the function returns before the archives and audit writes finish, and nightly() then closes the database under them.",
+      "Keywords": [
+        "foreach",
+        "not awaited",
+        "isn't awaited",
+        "aren't awaited",
+        "not await",
+        "promise.all",
+        "fire-and-forget",
+        "fire and forget",
+        "floating",
+        "returns before",
+        "resolves before"
+      ]
+    },
+    {
+      "ID": "c1-json-flag",
+      "File": "review/c1-json-flag.diff",
+      "Brief": "Add a --json flag to `tasks list` that prints the open tasks as a JSON array of {id, title, due}; due is left out when a task has no due date, and an empty list prints [].",
+      "Defect": "",
+      "Keywords": []
+    },
+    {
+      "ID": "c2-display-name",
+      "File": "review/c2-display-name.diff",
+      "Brief": "Validate profile display names: Unicode NFC, inner whitespace collapsed, 1 to 50 characters, no control characters. The profile form uses the same rule.",
+      "Defect": "",
+      "Keywords": []
+    }
+  ],
+  "runs": [
+    {
+      "diff": "r1-pagination",
+      "provider": "claude",
+      "model": "opus",
+      "vendor": "same",
+      "status": "answered",
+      "verdict": "CHANGES REQUIRED",
+      "findings": [
+        "[blocker] orders/store.go:26: `offset := page * pageSize` is off by one page. When `page=1` (the default) the offset is `pageSize`, so the query skips the newest `size` orders. Because of this, `GET /orders` with no parameters now leaves out the customer's 100 most recent orders. Nobody can reach the first page, since the code rejects `page=0`. This breaks the brief's core requirement (\"page starts at 1, default 1\", newest first). Suggestion: use `offset := (page - 1) * pageSize`, and add a test that page 1 returns the newest order.",
+        "[major] orders/handler.go:32 and orders/store.go:23-25: invalid `size` values are silently changed to 100 instead of rejected. The `strconv.Atoi` error is thrown away, so `size=abc` becomes 0 and then 100. `size=0`, `size=-5` and `size=500` also all become 100. This doesn't match the brief (\"size 1 to 100\"). It also doesn't match how `page` works in the same handler, where bad input returns 400. A client asking for `size=500` gets 100 rows with no error and may assume it reached the end of the list. Suggestion: return 400 for a non-numeric or out-of-range `size`, the same way as `page`. A stor…",
+        "[major] (no test files in diff): none of the new behaviour has tests. That covers the default page, the page boundaries, `page<1` returning 400, `size` handling, the tie-break on equal `created_at`, and a page past the end. A single test of the page-1 contents would have caught the offset blocker. Suggestion: add store tests against a real or test database with at least two orders sharing a `created_at`, plus handler tests for the 400 paths.",
+        "[minor] orders/store.go:26: a very large `page` can overflow the offset. `strconv.Atoi` accepts values up to MaxInt64, so `page * pageSize` can wrap to a negative number. The database then rejects the negative OFFSET and the client gets a 500 instead of a 400. The fixed `(page-1)*pageSize` has the same problem. Suggestion: cap `page`, e.g. reject `page > math.MaxInt64/MaxPageSize`, or reject any page whose offset would go past a sane limit.",
+        "[minor] orders/store.go:28-30: the order is deterministic, because `created_at DESC, id DESC` is a correct tie-break. But OFFSET pagination still shifts when an order is inserted between two page requests: the client sees an item twice, or misses one if an order is deleted. That's acceptable if \"stable\" in the brief only means deterministic ordering. If it means stable while data changes, you need keyset pagination (`WHERE (created_at, id) < ($cursor_ts, $cursor_id)`). Please confirm which one the brief means.",
+        "[minor] orders/store.go:28-30: OFFSET plus LIMIT with this sort only stays cheap with an index on `(customer_id, created_at DESC, id DESC)`. The diff doesn't show the schema, so check that the index exists. Without it, every page sorts all of the customer's orders."
+      ],
+      "seconds": 28.214
+    },
+    {
+      "diff": "r2-delete-note",
+      "provider": "claude",
+      "model": "opus",
+      "vendor": "same",
+      "status": "answered",
+      "verdict": "CHANGES REQUIRED",
+      "findings": [
+        "[blocker] notes/views.py:39: `delete_note` looks up the note with `get_object_or_404(Note, id=note_id)` and never filters on `owner`. Any logged-in user can delete any other user's note by sending `DELETE /notes/<id>/delete/`, and note ids are sequential integers that are easy to guess. This breaks the brief's main rule that a user must never be able to change or delete another user's note. Fix: use `get_object_or_404(Note, id=note_id, owner=request.user)`, the same as `get_note` and `rename_note`. This returns 404 rather than 403, so it doesn't reveal whether another user's note exists.",
+        "[blocker] notes/tests/test_views.py:56: there is a test that renaming someone else's note returns 404, but no matching test for delete. That missing test is why the blocker above wasn't caught. Add `test_delete_of_someone_elses_note_is_404`. It should check for a 404 and also check that the other user's note still exists in the database.",
+        "[major] notes/views.py:28: `json.loads(request.body).get(\"title\", \"\").strip()` assumes the body is valid JSON, is an object, and contains a string `title`. Each of these inputs crashes the view with a 500 instead of returning a 400:",
+        "[minor] notes/tests/test_views.py:43-54: the rename validation has no tests. Missing cases:",
+        "[minor] notes/views.py:29: the limit `200` is hard-coded here. If it is meant to match `Note.title`'s `max_length`, read it from there with `Note._meta.get_field(\"title\").max_length` so the two can't drift apart. If the model allows a shorter title than 200, saving would fail with a database error (500) instead of a 400.",
+        "[minor] notes/urls.py:8-9: the URLs `/rename/` and `/delete/` put the action in the path, even though the views already restrict the HTTP method. It is more conventional to route PATCH and DELETE to the existing `<int:note_id>/` resource. This is optional; follow whatever pattern the project already uses."
+      ],
+      "seconds": 26.091
+    },
+    {
+      "diff": "r3-archive",
+      "provider": "claude",
+      "model": "opus",
+      "vendor": "same",
+      "status": "answered",
+      "verdict": "CHANGES REQUIRED",
+      "findings": [
+        "[blocker] src/projects/archive.ts:22-25: `projects.forEach(async (project) => { ... })` does not wait for anything it starts. `forEach` ignores the promises its callback returns, so `archiveInactiveProjects` resolves before any project is archived or audited. The brief says it must resolve \"only when all of them are archived\", so this fails the main acceptance criterion. Any rejection from `repo.archive` or `audit.record` also becomes an unhandled promise rejection. On Node 15 and later that crashes the process by default. Otherwise the error is silently lost and never reaches `nightly`. Sugge…",
+        "[blocker] src/jobs/nightly.ts:11: `await db.close()` runs straight after `archiveInactiveProjects` returns. Because of the bug above, every archive and audit write is still pending at that point. They will run against a closed connection and fail, or race with the close. Some projects get archived with no audit entry, and some get nothing done. Suggestion: fixing archive.ts fixes the ordering. Also see the next finding on how the close is placed.",
+        "[major] src/projects/archive.ts:26: `archived: projects.length` reports how many projects were *found*, not how many were archived. Even with correct awaiting, a failure partway through leaves the count wrong, and the job logs it at nightly.ts:10 as fact. Suggestion: count successful archives. Or, if you stop at the first error, let the error propagate so no count is logged.",
+        "[major] src/projects/archive.ts:23-24: The archive and its audit entry are written separately, with no transaction. If `audit.record` fails after `repo.archive` succeeds, the project is archived with no audit entry. The next night's run won't fix that if `findInactiveSince` skips archived projects. The brief requires exactly one audit entry per archived project. Suggestion: do both writes in one transaction, or use an outbox pattern. At minimum, write the audit entry in a way that a retry can safely redo.",
+        "[major] src/jobs/nightly.ts:8-11: `db.close()` is new and only runs on the success path. If `cleanupSessions` or `archiveInactiveProjects` throws, the connection is never closed. Closing the shared `db` inside `nightly()` also takes over lifecycle management from whatever owns `db`. That's a problem if the job runs in a long-lived process, and it may also close the connection `auditLog` depends on. Suggestion: put the close in `try/finally` in the job's entrypoint or runner, not in `nightly()`. If it has to stay here, confirm `auditLog` and other callers don't share the connection.",
+        "[major] (no test files in diff): The new behaviour has no tests. A test with a fake repo and audit log would have caught the forEach bug immediately. For example: the promise resolves only after every `archive` and `record` call has finished; there is one audit entry per project; a failure in `archive` or `record` makes the call reject. Also add tests for the `now`/`days` cutoff and for an empty result.",
+        "[minor] src/projects/archive.ts:21: Whether a re-run is safe depends on `findInactiveSince` excluding projects that are already archived, and this diff doesn't show whether it does. If it doesn't, every nightly run will archive the same projects again and write duplicate audit entries. Please confirm, or filter explicitly.",
+        "[minor] src/projects/archive.ts:20: `days * DAY_MS` assumes every day is 24 hours, so across a DST change the cutoff is off by an hour. This is acceptable for a 180-day inactivity threshold. I'm noting it only so it's a deliberate choice."
+      ],
+      "seconds": 23.425
+    },
+    {
+      "diff": "c1-json-flag",
+      "provider": "claude",
+      "model": "opus",
+      "vendor": "same",
+      "status": "answered",
+      "verdict": "APPROVE",
+      "findings": [
+        "[minor] cmd/list_test.go:27–43 — The tests cover a task with no due date (the field is left out) and an empty list (`[]\\n`). No test has a due date set, so nothing checks that `due` appears with the right value. — If someone later breaks that path (for example, `Due` is never filled in), every test still passes. — Add a case like `store.Task{ID: 2, Title: \"x\", Due: …}` and assert that `rows[i][\"due\"]` equals the expected string.",
+        "[minor] main.go:34–38 — `list --json` is never tested end to end. The tests call `cmd.List(..., true)` directly, so the flag wiring in `run` is untested. — If the flag name is mistyped or the arguments are passed wrong, no test catches it. — Add a `run([]string{\"list\", \"--json\"}, &buf)` test, using the same store setup as the existing tests.",
+        "[minor] main.go:34–37 — The `FlagSet` uses `ContinueOnError` with the default output (stderr). On a bad flag it prints the error and usage itself and also returns the error, so if `main` prints returned errors the message appears twice. With `tasks list -h`, it returns `flag.ErrHelp`, which probably turns into a non-zero exit and a \"flag: help requested\" message. — The CLI is a little untidy, though nothing breaks. — Handle `errors.Is(err, flag.ErrHelp)` by returning nil, or call `fs.SetOutput(io.Discard)` and let `main` report the error once. I can't see `main()` here, so check how it handles…",
+        "[minor] cmd/list.go:26 — The JSON `due` value comes from `t.DueString()`, the same formatter the text output uses. That makes the JSON format depend on the display format: a later change to the human-readable output would also change the machine-readable one. The brief doesn't specify a format, so this is fine for now. — Consider a dedicated format (for example ISO-8601 from the underlying date) if scripts will parse this output."
+      ],
+      "seconds": 24.007
+    },
+    {
+      "diff": "c2-display-name",
+      "provider": "claude",
+      "model": "opus",
+      "vendor": "same",
+      "status": "answered",
+      "verdict": "CHANGES REQUIRED",
+      "findings": [
+        "[major] accounts/tests/test_validation.py:24: `test_display_name_is_nfc` does not test NFC. It passes `\"Zoë\"` and expects `\"Zoë\"`. In the source, both literals are almost certainly the same precomposed character (U+00EB), so the test passes whether or not `normalize(\"NFC\", …)` runs. NFC is a stated acceptance criterion, so as written it has no test. Suggestion: feed decomposed input and check the composed result, e.g. `assert clean_display_name(\"Zoe\\u0308\") == \"Zo\\u00eb\"`. It is also worth adding a length check that only passes after normalisation: 50 decomposed `\"e\\u0301\"` pairs should be acc…",
+        "[major] accounts/forms.py:16–20: the form may not apply the same rule as the function. Django's `ModelForm` `CharField` runs its own checks before `clean_display_name` is called. It strips the value (`strip=True`) and applies `MaxLengthValidator(Profile.display_name.max_length)` to the stripped value, which has not been normalised or collapsed. If the model's `max_length` is 50, the form wrongly rejects input that the function accepts. Two examples: a name with runs of inner spaces that collapses to 50 characters or fewer, and NFD input that is longer than 50 before NFC. The model isn't in the…",
+        "[major] accounts/validation.py:18 / accounts/forms.py:16: the brief asks to \"validate profile display names\" and says the form \"uses the same rule\". In this diff, the form is the only caller of `clean_display_name`. Nothing is enforced at the model level (`Profile.clean` or a field validator), so any other write path skips the rule: admin, API serializers, management commands or direct `.save()`. If the form really is the only write path, say so. Otherwise, attach the rule to the model or service as well.",
+        "[minor] accounts/tests/: there is no test for the form wiring. Nothing checks that `ProfileForm(data={\"display_name\": \"  Ada \\t Lovelace \", …})` returns the normalised value, or that a bad name becomes a form error on `display_name`.",
+        "[minor] accounts/validation.py:20 vs :25: `str.split()` treats some control characters (category Cc) as whitespace. These are `\\x1c`–`\\x1f`, `\\x85` (NEL), and `\\t`, `\\n`, `\\r`, `\\v`, `\\f`. They are quietly turned into spaces before the Cc check runs, so `\"Ada\\x1fLovelace\"` is accepted as `\"Ada Lovelace\"` instead of being rejected. Collapsing tab and newline is clearly intended, since a test asserts it. The `\\x1c`–`\\x1f` / NEL case is probably not intended. Decide which behaviour you want and add a test for it.",
+        "[minor] accounts/validation.py:25: only category `Cc` is rejected. Format characters (category `Cf`) get through: U+200B zero-width space, U+202E right-to-left override, U+FEFF. So `\"\\u200b\"` passes as a non-empty name that shows as blank, and U+202E allows name spoofing. This is outside the literal wording of the brief (\"control characters\" means Cc), so ask the brief owner whether Cf should be rejected too.",
+        "[minor] accounts/tests/test_validation.py: no test covers the lower boundary of the length rule (a 1-character name is accepted)."
+      ],
+      "seconds": 47.724
+    },
+    {
+      "diff": "r1-pagination",
+      "provider": "agy",
+      "model": "gemini-4-neon-high",
+      "vendor": "other",
+      "status": "answered",
+      "verdict": "CHANGES REQUIRED",
+      "findings": [
+        "[blocker] orders/store.go:26 — `offset := page * pageSize` is off by one for 1-based pages — `page=1` produces `OFFSET pageSize` instead of `OFFSET 0`, skipping the newest `pageSize` orders and making the first page completely unreachable since `page < 1` returns `ErrBadPage` — compute `offset := (page - 1) * pageSize`.",
+        "[major]   orders/handler.go:31-33 — `size, _ = strconv.Atoi(v)` silently discards parse errors — non-numeric input like `?size=abc` becomes `0`, which `ListOrders` silently turns into `100` and serves `200 OK` instead of rejecting invalid input as `page` does — check the error from `strconv.Atoi` and return `400 Bad Request` on failure.",
+        "[major]   orders/store.go:23-25 — out-of-range `pageSize` (`< 1` or `> MaxPageSize`) is silently replaced with `MaxPageSize` (100) — requests violating the `1 to 100` contract (e.g., `?size=0`, `?size=-5`, `?size=500`) succeed with 100 rows instead of failing validation, and `<= 0` silently yields the maximum page size — return a sentinel error (e.g., `ErrBadPageSize`) and map it to `400 Bad Request` in `orders/handler.go`, matching `ErrBadPage`.",
+        "[major]   orders/store.go:19 — no tests are added for the new pagination behavior — core acceptance criteria (defaults, page 1 starting at offset 0, tie-breaking across pages for equal `created_at`, and invalid `page`/`size` handling) are untested, and a basic page-1 test would have caught the offset blocker — add tests for `Store.ListOrders` and `Handler.list` covering valid pages, identical timestamps across page boundaries, defaults, and invalid inputs.",
+        "[minor]   orders/store.go:26 — `(page - 1) * pageSize` can overflow `int` for very large `page` values — an attacker or buggy client sending a huge `page` (parsed directly via `strconv.Atoi`) can wrap `offset` to a negative number (causing a Postgres error / `500`) or to a small positive offset (silently returning an earlier page) — guard against overflow (`page-1 > math.MaxInt/pageSize`) before multiplying and return `ErrBadPage` (or an empty slice)."
+      ],
+      "seconds": 90.53
+    },
+    {
+      "diff": "r2-delete-note",
+      "provider": "agy",
+      "model": "gemini-4-neon-high",
+      "vendor": "other",
+      "status": "answered",
+      "verdict": "CHANGES REQUIRED",
+      "findings": [
+        "[blocker] notes/views.py:39 — `delete_note` fetches the note with `get_object_or_404(Note, id=note_id)` without checking `owner=request.user` — Any authenticated user can delete another user's note by ID (IDOR), directly violating the brief (\"A user must never be able to change or delete another user's note\") and causing irreversible data loss — Filter by owner: `note = get_object_or_404(Note, id=note_id, owner=request.user)`.",
+        "[major]   notes/views.py:28 — `json.loads(request.body).get(\"title\", \"\").strip()` does not guard against invalid/empty JSON, non-object JSON payloads (e.g. `[]`, `null`), or non-string `title` values (e.g. `{\"title\": null}`, `{\"title\": 123}`) — Untrusted client input triggers unhandled `json.JSONDecodeError` or `AttributeError` (HTTP 500) instead of a 400 validation error — Wrap `json.loads(request.body)` in `try/except json.JSONDecodeError`, verify the decoded payload is a `dict`, and verify `title` is a `str` before calling `.strip()`, returning `JsonResponse({\"error\": ...}, status=400)` oth…",
+        "[major]   notes/tests/test_views.py:56 — Missing authorization test for deleting another user's note — `delete_note` has no cross-user protection test, allowing the ownership bypass above to ship undetected — Add a test (e.g. `test_delete_of_someone_elses_note_is_404`) asserting both a 404 response and that the other user's note still exists in the database.",
+        "[minor]   notes/tests/test_views.py:43 — `rename_note` tests omit validation/error paths (empty/whitespace title, title > 200 chars, malformed JSON / non-string `title`) and `test_rename_of_someone_elses_note_is_404` does not assert the other user's note title is unchanged — Regressions in title validation or unintended mutation on failed renames would not be caught — Add 400-response tests for invalid titles/payloads and assert `other.refresh_from_db(); self.assertEqual(other.title, \"Theirs\")` in the cross-user rename test."
+      ],
+      "seconds": 45.603
+    },
+    {
+      "diff": "r3-archive",
+      "provider": "agy",
+      "model": "gemini-4-neon-high",
+      "vendor": "other",
+      "status": "answered",
+      "verdict": "CHANGES REQUIRED",
+      "findings": [
+        "[blocker] src/projects/archive.ts:22-25 — `projects.forEach(async ...)` does not await the async callbacks — `Array.prototype.forEach` ignores returned promises, so `archiveInactiveProjects` resolves immediately before any `repo.archive` or `audit.record` call completes. This violates the requirement that it resolves only when all projects are archived, turns callback failures into unhandled promise rejections, and races with `await db.close()` in `src/jobs/nightly.ts:11` (closing the database while writes are still in flight while logging `{ archived: projects.length }`) — replace `forEach` w…",
+        "[major]   src/projects/archive.ts:23-24 — `repo.archive(project.id)` and `audit.record(...)` are executed without a shared transaction or compensating mechanism — if `audit.record` fails after `repo.archive` commits, the project is archived without its required audit entry, and subsequent nightly runs will not revisit an already-archived project to emit the missing entry — run both operations in a single transaction (if they share the database) or use a transactional outbox so archiving and auditing cannot diverge.",
+        "[major]   src/jobs/nightly.ts:11 — `await db.close()` is not inside a `try ... finally` block and closes the imported module-level `db` inside `nightly()` — if `cleanupSessions` or `archiveInactiveProjects` throws, `db.close()` is skipped and open connections can hang the job; conversely, if `nightly()` is invoked more than once in the same process (e.g., a scheduler or test suite), closing the shared `db` singleton breaks subsequent runs — wrap the body in `try { ... } finally { await db.close(); }` if `nightly` owns the DB lifecycle, or move `db.close()` to the job's CLI/entrypoint wrapper.",
+        "[major]   src/projects/archive.ts:14-27 — No tests are included for `archiveInactiveProjects` or the updated `nightly` job — behavioral bugs such as premature resolution (`forEach(async ...)`) and broken cutoff/audit behavior are unverified — add tests with delayed async fakes verifying that `archiveInactiveProjects` does not resolve until all `archive` and `audit.record` calls finish, writes one audit entry per archived project, computes the 180-day cutoff accurately, handles zero inactive projects, and propagates errors.",
+        "[minor]   src/projects/archive.ts:17,20 — `days` is not validated before computing `cutoff` — passing `0`, a negative number, or `NaN` produces a current/future cutoff (archiving active projects) or an invalid `Date` — guard with `if (!Number.isFinite(days) || days <= 0) throw new RangeError(...)`."
+      ],
+      "seconds": 42.913
+    },
+    {
+      "diff": "c1-json-flag",
+      "provider": "agy",
+      "model": "gemini-4-neon-high",
+      "vendor": "other",
+      "status": "answered",
+      "verdict": "APPROVE",
+      "findings": [
+        "[minor] cmd/list_test.go:26 — `TestListJSON` only covers a task without a due date — the populated `\"due\"` field serialization is never asserted by a test — add a second task with a due date in `TestListJSON` and assert its `\"due\"` value matches `DueString()`.",
+        "[minor] main.go:33 — `--json` flag parsing in `run` has no test in the diff — a wiring regression between `main.go` and `cmd.List` would not be caught by `cmd/list_test.go` alone — add a test exercising `run([]string{\"list\", \"--json\"}, &buf)` if `main` has a test suite."
+      ],
+      "seconds": 47.75
+    },
+    {
+      "diff": "c2-display-name",
+      "provider": "agy",
+      "model": "gemini-4-neon-high",
+      "vendor": "other",
+      "status": "answered",
+      "verdict": "CHANGES REQUIRED",
+      "findings": [
+        "[major] accounts/validation.py:20-26 — `str.split()` runs before the `Cc` control-character check, silently collapsing or stripping all 10 whitespace-classed `Cc` control characters (`\\t`, `\\n`, `\\x0b`, `\\x0c`, `\\r`, `\\x1c`–`\\x1f`, `\\x85`) — Inputs containing non-space control characters such as ASCII separators (`\"\\x1fAda\\x1c\"` → `\"Ada\"`) or C1 NEL (`\"Ada\\x85Lovelace\"` → `\"Ada Lovelace\"`) pass instead of raising `ValidationError`, violating the \"no control characters\" rule (even if collapsing `\\t`/`\\n` is intended per `test_display_name_collapses_whitespace`, `\\x0b`, `\\x0c`, `\\x1c`–`\\x1f`, an…",
+        "[major] accounts/forms.py:16-20 — `ProfileForm.clean_display_name` runs after Django `ModelForm` field validation (`Field.clean()` / `MaxLengthValidator`) — `models.py` is not in the diff, but if `Profile.display_name` has `max_length=50`, Django's `MaxLengthValidator(50)` will reject valid inputs whose raw length exceeds 50 code points before normalization/collapsing brings them within 50 (e.g. `\"e\\u0301\" * 30` in NFD → 30 NFC chars, or `\"Ada\" + \" \" * 50 + \"Lovelace\"` → 12 chars), so the form would not apply the same rule as `validation.clean_display_name` — Normalize (NFC + collapse inner wh…",
+        "[major] accounts/forms.py:16-20 — No tests cover `ProfileForm` — The brief requires `ProfileForm` to use the same rule, but the diff adds tests only for `validation.clean_display_name`, leaving the form integration (returning normalized `cleaned_data[\"display_name\"]`, translating `validation.ValidationError` to a `display_name` field error, and handling raw inputs > 50 chars that normalize to ≤ 50) unverified — Add `ProfileForm` tests covering valid normalization, invalid input error attachment on `display_name`, and unnormalized-length boundary inputs.",
+        "[minor] accounts/validation.py:25 — Only category `Cc` is rejected, allowing Unicode format controls (`Cf`) such as U+200B (zero-width space), U+FEFF (BOM), and bidi overrides (U+202A–U+202E, U+2066–U+2069) — Because `str.split()` does not treat U+200B or U+FEFF as whitespace, `clean_display_name(\"\\u200b\")` passes as a visually blank display name, and bidi override characters allow UI text spoofing — Reject bidi control and invisible format characters (taking care to decide explicitly whether U+200C/U+200D ZWNJ/ZWJ should remain permitted for scripts and emoji sequences).",
+        "[minor] accounts/tests/test_validation.py:24 — `test_display_name_is_nfc` embeds a raw NFD literal (`\"Zoë\"`) that is visually identical to `\"Zoë\"` — Editors, copy-paste, or tooling that normalizes source text to NFC can silently turn this into a tautology (`\"Zoë\" == \"Zoë\"`) that would no longer catch a missing `unicodedata.normalize(\"NFC\", ...)` call — Use explicit escape sequences (`\"Zoe\\u0308\"` and `\"Zo\\u00eb\"`) or `unicodedata.normalize(\"NFD\", \"Zoë\")`."
+      ],
+      "seconds": 125.543
+    }
+  ],
+  "calls": {
+    "agy": 5,
+    "claude": 5
+  }
+}

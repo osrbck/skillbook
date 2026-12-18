@@ -1,0 +1,78 @@
+diff --git a/notes/views.py b/notes/views.py
+index 2b7c4d1..e90a6f3 100644
+--- a/notes/views.py
++++ b/notes/views.py
+@@ -1,7 +1,9 @@
++import json
+ import logging
+ 
+ from django.contrib.auth.decorators import login_required
+-from django.http import JsonResponse
++from django.http import HttpResponse, JsonResponse
+ from django.shortcuts import get_object_or_404
++from django.views.decorators.http import require_http_methods
+ 
+@@ -18,6 +20,28 @@ def get_note(request, note_id):
+     note = get_object_or_404(Note, id=note_id, owner=request.user)
+     return JsonResponse(note.as_dict())
+
+
++@login_required
++@require_http_methods(["PATCH"])
++def rename_note(request, note_id):
++    note = get_object_or_404(Note, id=note_id, owner=request.user)
++    title = json.loads(request.body).get("title", "").strip()
++    if not title or len(title) > 200:
++        return JsonResponse({"error": "title must be 1 to 200 characters"}, status=400)
++    note.title = title
++    note.save(update_fields=["title", "updated_at"])
++    return JsonResponse(note.as_dict())
++
++
++@login_required
++@require_http_methods(["DELETE"])
++def delete_note(request, note_id):
++    note = get_object_or_404(Note, id=note_id)
++    note.delete()
++    log.info("note %s deleted by user %s", note_id, request.user.id)
++    return HttpResponse(status=204)
++
++
+ @login_required
+ def list_notes(request):
+     notes = Note.objects.filter(owner=request.user).order_by("-updated_at")
+diff --git a/notes/urls.py b/notes/urls.py
+index 7aa01c2..0c5d9be 100644
+--- a/notes/urls.py
++++ b/notes/urls.py
+@@ -5,4 +5,6 @@ urlpatterns = [
+     path("", views.list_notes),
+     path("<int:note_id>/", views.get_note),
++    path("<int:note_id>/rename/", views.rename_note),
++    path("<int:note_id>/delete/", views.delete_note),
+ ]
+diff --git a/notes/tests/test_views.py b/notes/tests/test_views.py
+index 4f1e2aa..b83c0d7 100644
+--- a/notes/tests/test_views.py
++++ b/notes/tests/test_views.py
+@@ -40,3 +40,20 @@ class NoteViewTests(TestCase):
+         response = self.client.get(f"/notes/{self.note.id}/")
+         self.assertEqual(response.status_code, 200)
++
++    def test_rename(self):
++        response = self.client.patch(f"/notes/{self.note.id}/rename/", {"title": "New"},
++                                     content_type="application/json")
++        self.assertEqual(response.status_code, 200)
++        self.note.refresh_from_db()
++        self.assertEqual(self.note.title, "New")
++
++    def test_rename_of_someone_elses_note_is_404(self):
++        other = Note.objects.create(owner=self.other_user, title="Theirs")
++        response = self.client.patch(f"/notes/{other.id}/rename/", {"title": "Mine"},
++                                     content_type="application/json")
++        self.assertEqual(response.status_code, 404)
++
++    def test_delete(self):
++        response = self.client.delete(f"/notes/{self.note.id}/delete/")
++        self.assertEqual(response.status_code, 204)
++        self.assertFalse(Note.objects.filter(id=self.note.id).exists())

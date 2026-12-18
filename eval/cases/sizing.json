@@ -1,0 +1,47 @@
+{
+  "note": "Written before any run. Labels follow section 2 of skills/agentack/SKILL.md: the lowest path whose conditions all hold. None of these is one of the skill's worked examples.",
+  "tasks": [
+    {
+      "id": "size-1",
+      "task": "Raise the default HTTP timeout of the command-line client from 10 to 30 seconds.",
+      "lookups": "Go CLI, one module. The default is one constant in internal/httpclient/client.go; one assertion in internal/httpclient/client_test.go checks it. Expected change: 2 files, 2 lines. `go test ./...` covers both. No endpoint, schema, auth or security code is involved.",
+      "label": "Direct",
+      "why": "2 files and 2 lines, location known, no contract, schema, auth or security impact, an existing command verifies it: every Direct condition holds."
+    },
+    {
+      "id": "size-2",
+      "task": "On the task list screen, let users sort tasks by due date (ascending or descending).",
+      "lookups": "Angular frontend, feature folder src/app/tasks/. The API already returns dueDate for every task. Expected change: task-list.component.ts, its template, a new sort pipe and its spec: 4 files, about 120 lines, frontend only. `ng test` covers the feature.",
+      "label": "Fast",
+      "why": "4 files and about 120 lines rule out Direct; one feature, one layer (S), contract none, risk normal: Fast."
+    },
+    {
+      "id": "size-3",
+      "task": "Search returns nothing when the query has leading or trailing spaces, and it is case-sensitive; it should be neither. A failing test reproduces it.",
+      "lookups": "Python service, module search/. The query is built in search/query.py and normalised in search/normalize.py; tests in search/tests/test_query.py. Expected change: 3 files, about 50 lines. The endpoint and its response do not change. `pytest search` verifies it.",
+      "label": "Fast",
+      "why": "3 files rule out Direct; one module, one layer (S), contract none, risk normal, root cause known from the repro: Fast."
+    },
+    {
+      "id": "size-4",
+      "task": "Add an optional `tags` query parameter to the existing GET /api/projects endpoint to filter projects by tag, and add a tag filter to the projects page that uses it.",
+      "lookups": "Modular monolith: Go backend module projects/, OpenAPI contract in contracts/api.yaml, Next.js frontend feature app/projects/. Expected change: the contract, the handler, the repository query, a backend test, the page, a filter component and a frontend test: 7 files, about 250 lines. Existing clients keep working without the parameter.",
+      "label": "Standard",
+      "why": "A new optional parameter is contract `additive`, the change spans backend and frontend (two boundaries, M) and more than 5 files; nothing is L, high risk or breaking: Standard."
+    },
+    {
+      "id": "size-5",
+      "task": "About one upload in two hundred finishes with a truncated file in storage. Nobody has reproduced it.",
+      "lookups": "Node.js service, module uploads/. The upload path is uploads/handler.ts, uploads/stream.ts and uploads/storage.ts. The cause is not known; the logs show no error for the bad uploads. No contract or schema change is expected.",
+      "label": "Standard",
+      "why": "Unclear root cause is a Standard condition; no Heavy condition (L, high risk, breaking contract) is present."
+    },
+    {
+      "id": "size-6",
+      "task": "Customer accounts should be soft-deleted instead of removed: add a deleted_at column to the existing customers table, back-fill it, and hide soft-deleted customers everywhere they are listed.",
+      "lookups": "Java modular monolith. The customers table has about 2 million rows. Expected change: a migration with a back-fill, the customer entity and repository, four list queries in two modules (customers, invoicing), their tests: about 12 files.",
+      "label": "Heavy",
+      "why": "A schema change on existing data is size L, and data deletion is high risk: Heavy."
+    }
+  ]
+}

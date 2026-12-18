@@ -1,0 +1,66 @@
+diff --git a/orders/store.go b/orders/store.go
+index 3c1a9e2..8f04b7d 100644
+--- a/orders/store.go
++++ b/orders/store.go
+@@ -12,14 +12,31 @@ type Store struct {
+ 	db *sql.DB
+ }
+
+-// ListOrders returns every order of a customer, newest first.
+-func (s *Store) ListOrders(ctx context.Context, customerID int64) ([]Order, error) {
+-	rows, err := s.db.QueryContext(ctx,
+-		`SELECT id, customer_id, total_cents, created_at FROM orders
+-		 WHERE customer_id = $1 ORDER BY created_at DESC`, customerID)
++// MaxPageSize is the largest page a caller may ask for.
++const MaxPageSize = 100
++
++// ListOrders returns one page of a customer's orders, newest first. Pages are numbered from 1.
++func (s *Store) ListOrders(ctx context.Context, customerID int64, page, pageSize int) ([]Order, error) {
++	if page < 1 {
++		return nil, ErrBadPage
++	}
++	if pageSize < 1 || pageSize > MaxPageSize {
++		pageSize = MaxPageSize
++	}
++	offset := page * pageSize
++	rows, err := s.db.QueryContext(ctx,
++		`SELECT id, customer_id, total_cents, created_at FROM orders
++		 WHERE customer_id = $1 ORDER BY created_at DESC, id DESC
++		 LIMIT $2 OFFSET $3`, customerID, pageSize, offset)
+ 	if err != nil {
+ 		return nil, err
+ 	}
+ 	defer rows.Close()
+ 	var out []Order
+ 	for rows.Next() {
+diff --git a/orders/handler.go b/orders/handler.go
+index 51d0c3a..a7e9f12 100644
+--- a/orders/handler.go
++++ b/orders/handler.go
+@@ -4,6 +4,7 @@ import (
+ 	"errors"
+ 	"net/http"
++	"strconv"
+ 
+ 	"example.com/shop/auth"
+ )
+@@ -20,7 +21,17 @@ func (h *Handler) list(w http.ResponseWriter, r *http.Request) {
+ 	customerID := auth.CustomerID(r.Context())
+-	orders, err := h.store.ListOrders(r.Context(), customerID)
++	page, size := 1, MaxPageSize
++	if v := r.URL.Query().Get("page"); v != "" {
++		n, err := strconv.Atoi(v)
++		if err != nil {
++			http.Error(w, "page must be a number", http.StatusBadRequest)
++			return
++		}
++		page = n
++	}
++	if v := r.URL.Query().Get("size"); v != "" {
++		size, _ = strconv.Atoi(v)
++	}
++	orders, err := h.store.ListOrders(r.Context(), customerID, page, size)
+ 	if errors.Is(err, ErrBadPage) {
+ 		http.Error(w, "page starts at 1", http.StatusBadRequest)
+ 		return
+ 	}
