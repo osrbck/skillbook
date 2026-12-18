@@ -120,12 +120,14 @@ gate because the work "turned out simple".
 - *"Add an invoice list endpoint and a list page."* (modular monolith, Java + Angular) → Standard:
   `architect` (contract + plan) → contract gate → `be-java` ∥ `fe-angular` → `reviewer`. `qa` only
   if the criteria ask for an e2e flow.
-- *"Add a favourites page with its own table."* (Next.js full stack) → Standard: `architect`
-  (schema + plan) → `fs-next` (one builder, both sides) → `reviewer`.
+- *"Add a favourites page with its own table."* (Next.js full stack) → Heavy, because
+  the schema changes: `architect` (schema + plan; no `decider`, a new table loses no data) → the
+  user approves the plan → `fs-next` (one builder, both sides) → `qa` → `reviewer`.
 - *"Orders must reserve stock in the inventory service."* (microservices) → Standard: `architect`
   (new RPC or event, deploy order) → contract gate (`buf breaking`) → `be-csharp` (inventory) ∥
   `be-go` (orders) → `qa` (contract tests between them) → `reviewer`.
-- *"Let users transfer credits to each other."* → Standard: `architect` (contract) →
+- *"Let users transfer credits to each other."* → Heavy (money, new tables): `decider`
+  (ledger or balance column) → `architect` (contract) → the user approves the plan →
   `backend-architect` (ledger tables, no-negative-balance invariant, row locking, idempotency
   key, must-have tests) → `be-java` → `qa` → `reviewer` with `backend.md`.
 - *"Add an onboarding flow with three steps and an illustration per step."* → Standard:
