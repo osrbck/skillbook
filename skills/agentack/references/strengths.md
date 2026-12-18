@@ -95,6 +95,9 @@ Each one below names what it rests on. "Inferred" means there is no direct bench
 **Cursor, Kiro:** 3 throughout. Composer and the Auto routers have no comparable public numbers;
 rate them yourself after some use.
 
+**OpenCode:** 3 throughout. It runs whatever models you set up in it, so no one rating fits;
+rate it for your models with `setup --rate opencode:backend=4`.
+
 Sources (read 2026-11-11):
 layer3labs.io/guides/gemini-4-argon-for-coding · morphllm.com/best-ai-model-for-coding ·
 developersdigest.tech/blog/budget-ai-coding-models-compared-2026 ·

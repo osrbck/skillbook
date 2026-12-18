@@ -15,12 +15,14 @@ runs wherever the agent does: desktop app, IDE or CLI.
 
 | Skill | What it does | Command |
 |---|---|---|
-| [**agentack**](skills/agentack/) | Conductor for full stack work in any language and architecture: reads the project once, sizes each task and routes it to the smallest crew of specialist agents across Claude, Codex, Antigravity, Cursor and Kiro, with contract and review gates. | `/agentack` |
+| [**agentack**](skills/agentack/) | Conductor for full stack work in any language and architecture: reads the project once, sizes each task and routes it to the smallest crew of specialist agents across Claude, Codex, Antigravity, Cursor, Kiro and OpenCode, with contract and review gates. | `/agentack` |
 | [**gitcommit**](skills/gitcommit/) | Turns the changes in your working tree into a few clean commits and pushes them, in one command: grouped by purpose, short messages in the repository's own convention and language, your name only (no co-author or AI attribution), secrets and junk left out. The messages are written by your provider's smallest current model, so it costs very few tokens. Works with any git server. | `/gitcommit` |
 | [**deepsearch**](skills/deepsearch/) | Researches a topic with a team of agents: your session frames the question and gives each researcher a persona and an angle, they work in parallel on the web through the CLIs you have, a reviewer on the strongest model checks their sources and sends back what does not hold, and what survives becomes one cited document. A degree (`low`, `medium`, `hard`) sets the size and strength of the team. | `/deepsearch` |
 | [**worklog**](skills/worklog/) | Scans your local AI coding sessions (Claude Code, Codex, Antigravity, Kiro, OpenCode) for a time range and writes a report of the work done, grouped by project, with time estimates, commits and issue keys. | `/worklog` |
 
-Each skill's folder has its own README, changelog and contributing notes.
+Each skill's folder has its own README and contributing notes. All four carry one version, the
+version of skillbook; [CHANGELOG.md](CHANGELOG.md) lists what changed in each.
+How well they work is measured in [eval/](eval/README.md): small, with its limits stated.
 
 ## Install
 
@@ -183,9 +185,23 @@ globally).
   [releases page](https://github.com/osrbck/skillbook/releases) (`skillbook-<os>-<arch>`, with
   `.exe` on Windows), make it executable on macOS and Linux (`chmod +x skillbook-darwin-arm64`)
   and run it with `install`. A file downloaded with a browser is not signed, so Windows
-  SmartScreen and macOS Gatekeeper ask before they run it; the two options above avoid that.
+  SmartScreen and macOS Gatekeeper may ask before they run it.
+- **With another skill installer, or by hand.** Each folder in [`skills/`](skills/) is a standard
+  Agent Skill, so a tool that copies skills from GitHub can install it. Such a tool does not bring
+  the program: install that once with `npm install -g @osrbck/skillbook`. The skill tells you when
+  the program is missing.
 - **With Go** (1.26 or newer): `go install github.com/osrbck/skillbook/cmd/skillbook@latest`, then
   `skillbook install`.
+
+### Verify a download
+
+The install scripts check the download against the release's `SHA256SUMS`. From v0.5.0 on, every
+file also carries a signed attestation of where it was built. To check it with the
+[GitHub CLI](https://cli.github.com):
+
+```bash
+gh attestation verify skillbook-linux-amd64 --repo osrbck/skillbook
+```
 
 ### If something goes wrong
 
@@ -213,9 +229,9 @@ skillbook/
 │   └── <skill>/
 │       ├── SKILL.md            # required: name + description frontmatter, then instructions
 │       ├── references/ …       # optional: files the skill reads (references, roles, templates)
-│       ├── README.md           # repo-only: docs shown on GitHub
-│       └── CHANGELOG.md        # repo-only
+│       └── README.md           # repo-only: docs shown on GitHub
 ├── docs/<skill>/               # images and other docs assets
+├── eval/                       # a small evaluation of the skills, with its results
 ├── template/                   # starting point for a new skill
 └── scripts/
     ├── validate.py             # checks every skill's structure (runs in CI)

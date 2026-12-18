@@ -15,12 +15,15 @@ ajanın çalıştığı her yerde çalışır: masaüstü uygulaması, IDE ya da
 
 | Skill | Ne yapar | Komut |
 |---|---|---|
-| [**agentack**](skills/agentack/) | Her dilde ve mimaride full stack işler için conductor: projeyi bir kez okur, her görevi boyutlandırır ve Claude, Codex, Antigravity, Cursor ve Kiro arasında en küçük uzman ajan ekibine yönlendirir; contract ve review kapıları vardır. | `/agentack` |
+| [**agentack**](skills/agentack/) | Her dilde ve mimaride full stack işler için conductor: projeyi bir kez okur, her görevi boyutlandırır ve Claude, Codex, Antigravity, Cursor, Kiro ve OpenCode arasında en küçük uzman ajan ekibine yönlendirir; contract ve review kapıları vardır. | `/agentack` |
 | [**gitcommit**](skills/gitcommit/) | Çalışma klasöründeki değişiklikleri tek komutla birkaç temiz commit'e çevirir ve push'lar: amaca göre gruplar, deponun kendi kuralına ve diline uygun kısa mesajlar yazar, yalnızca senin adını kullanır (ortak yazar ya da yapay zekâ satırı yok), gizli anahtarları ve çöpleri dışarıda bırakır. Mesajları sağlayıcının en küçük güncel modeli yazar, bu yüzden çok az token harcar. Her git sunucusuyla çalışır. | `/gitcommit` |
 | [**deepsearch**](skills/deepsearch/) | Bir konuyu ajan ekibiyle araştırır: oturumun soruyu kurar, her araştırmacıya bir persona ve bir açı verir; araştırmacılar elindeki CLI'lar üzerinden webde paralel çalışır, en güçlü modeldeki hakem kaynakları kontrol edip tutmayanı geri gönderir, ayakta kalanlar kaynaklı tek bir belgeye dönüşür. Ekibin büyüklüğünü ve gücünü derece (`low`, `medium`, `hard`) belirler. | `/deepsearch` |
 | [**worklog**](skills/worklog/) | Belirli bir zaman aralığındaki yerel AI kodlama oturumlarını tarar ve yapılan işi proje bazında, süre tahminleri, commit'ler ve issue anahtarlarıyla raporlar. | `/worklog` |
 
-Her skill'in klasöründe kendi README'si, değişiklik günlüğü ve katkı notları var.
+Her skill'in klasöründe kendi README'si ve katkı notları var. Dördü de tek bir sürüm taşır:
+skillbook'un sürümü. Her birinde neyin değiştiği [CHANGELOG.md](CHANGELOG.md) dosyasında yazar.
+Ne kadar iyi çalıştıkları [eval/](eval/README.md) altında ölçüldü; küçük bir ölçümdür, sınırları
+da orada yazılıdır.
 
 ## Kurulum
 
@@ -182,9 +185,23 @@ npm ile `npx @osrbck/skillbook uninstall` aynı işi yapar. Programı da kaldır
   sistemine ait dosyayı al (`skillbook-<os>-<arch>`, Windows'ta `.exe` ile), macOS ve Linux'ta
   çalıştırılabilir yap (`chmod +x skillbook-darwin-arm64`) ve `install` ile çalıştır. Tarayıcıyla
   indirilen dosya imzalı değildir; Windows SmartScreen ve macOS Gatekeeper çalıştırmadan önce
-  sorar. Yukarıdaki iki yolda bu olmaz.
+  sorabilir.
+- **Başka bir skill kurucusuyla ya da elle.** [`skills/`](skills/) altındaki her klasör standart
+  bir Agent Skill'dir; GitHub'dan skill kopyalayan bir araç da kurabilir. Böyle bir araç programı
+  getirmez: onu bir kez `npm install -g @osrbck/skillbook` ile kur. Program eksikse skill bunu
+  söyler.
 - **Go ile** (1.26 ya da üstü): `go install github.com/osrbck/skillbook/cmd/skillbook@latest`, sonra
   `skillbook install`.
+
+### İndirileni doğrulama
+
+Kurulum betikleri indirilen dosyayı sürümün `SHA256SUMS` dosyasıyla karşılaştırır. v0.5.0'dan
+itibaren her dosya, nerede derlendiğini gösteren imzalı bir belge de taşır.
+[GitHub CLI](https://cli.github.com) ile kontrol etmek için:
+
+```bash
+gh attestation verify skillbook-linux-amd64 --repo osrbck/skillbook
+```
 
 ### Bir şey ters giderse
 
@@ -212,9 +229,9 @@ skillbook/
 │   └── <skill>/
 │       ├── SKILL.md            # zorunlu: name + description frontmatter, ardından talimatlar
 │       ├── references/ …       # isteğe bağlı: skill'in okuduğu dosyalar (referanslar, roller, şablonlar)
-│       ├── README.md           # sadece repoda: GitHub'da görünen doküman
-│       └── CHANGELOG.md        # sadece repoda
+│       └── README.md           # sadece repoda: GitHub'da görünen doküman
 ├── docs/<skill>/               # görseller ve diğer doküman dosyaları
+├── eval/                       # skill'lerin küçük bir ölçümü ve sonuçları
 ├── template/                   # yeni skill için başlangıç şablonu
 └── scripts/
     ├── validate.py             # her skill'in yapısını kontrol eder (CI'da çalışır)

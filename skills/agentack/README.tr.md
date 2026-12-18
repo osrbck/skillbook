@@ -1,10 +1,10 @@
-# Agentack 2.1 — agentic stack
+# Agentack — agentic stack
 
 **Her dilde ve her mimaride full stack projeler için, conductor yönetiminde çok sağlayıcılı ajan workflow'u.**
 
 Claude Code, Codex, Antigravity ya da Kiro'da `/agentack` yazınca oturumun bir *conductor*'a dönüşür: işi ölçer, işi
 doğru bitirebilecek en küçük ekibi seçer ve her rolü zaten kullandığın ajan CLI'larındaki doğru
-modele yönlendirir: Claude Code, Codex, Antigravity, Cursor, Kiro.
+modele yönlendirir: Claude Code, Codex, Antigravity, Cursor, Kiro, OpenCode.
 
 Önce projeni okur: backend'de Go, Java, Kotlin, C#, Node/TypeScript, Python, Ruby, PHP, Elixir,
 Rust; önyüzde Angular, React, Next.js, Vue, Nuxt, Svelte, Flutter ve dahası; modüler monolit,
@@ -147,8 +147,9 @@ kurallar: [`references/architecture/`](skills/agentack/references/architecture/)
 | **S1** | mekanik iş | scout, contract-guard | Haiku | GPT-6 Luna | Gemini 4 Hydrogen | Auto | Auto |
 | | **conductor olabilir** | | evet | evet | evet | evet, adı belli Opus sınıfı bir modelde | hayır |
 
-Beş sağlayıcının dördü conductor'a ev sahipliği yapabilir: Claude Code, Codex, Antigravity ve
-Kiro. Cursor yalnızca işçidir. Kiro ve Cursor S1 ile S2'yi olduğu gibi karşılar (Auto, Composer);
+Dört sağlayıcı conductor'a ev sahipliği yapabilir: Claude Code, Codex, Antigravity ve Kiro.
+Cursor ve OpenCode yalnızca işçidir; OpenCode tabloda yok, çünkü modelleri onda ne kurduysan
+odur (yerel modeller dahil). Kiro ve Cursor S1 ile S2'yi olduğu gibi karşılar (Auto, Composer);
 review ve karar rolleri için adını verdiğin bir model gerekir, çünkü Auto hangi modelin yanıt
 verdiğini söylemez. Bunlar varsayılanlardır: kadronda gerçekte ne
 olduğu hesaplarına bağlıdır ve `/agentack roster` ile görülür.
@@ -248,7 +249,7 @@ kod elle düzenlenmez, kırıcı değişiklik yeni sürüm ve senin onayını is
   CLI), plan ve kontrol sınıfı bir modelde (Opus, GPT-6.3 Astra, Gemini 4 Neon ya da üstü; Kiro'da
   Auto değil, adı belli Opus sınıfı bir model). Daha küçük bir modelde Agentack uyarır ve devam
   etmeden önce onay ister.
-- **Sağlayıcılar:** Claude Code, Codex, Antigravity (`agy`), Cursor CLI, Kiro CLI'dan en az biri.
+- **Sağlayıcılar:** Claude Code, Codex, Antigravity (`agy`), Cursor CLI, Kiro CLI, OpenCode'dan en az biri.
   CLI'ın kurulu ve giriş yapılmış olması yeterli. İçinde çalışman gerekmez: `/agentack`'i masaüstü
   uygulamasından ya da IDE'den çağırırsın, işçiler arka planda CLI'lar üzerinden çalışır.
 - git; projen bir git reposu olmalı. macOS, Linux ve Windows; x86-64 ve arm64.
@@ -273,6 +274,7 @@ gerek kalmaz). Sonra bir kez `/agentack setup` çalıştır. 0.1 için yazılmı
 | Sağlayıcı | Durum |
 |---|---|
 | Claude Code, Codex, Antigravity, Kiro, Cursor | gerçek CLI'larla test edildi; ayrıca simülasyon testlerinden geçiyor |
+| OpenCode | katkıyı yapan kişi gerçek CLI ile (2.6.3) test etti; ayrıca simülasyon testlerinden geçiyor |
 | Proje taraması (`init`) | örnek repolar üzerinde testlerle doğrulandı; gerçek repolar eksikleri gösterecek |
 | Resim üretimi | deneysel: her CLI'ın kendi resim aracına bağlı |
 

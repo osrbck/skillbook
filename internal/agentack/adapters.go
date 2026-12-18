@@ -14,7 +14,7 @@ import (
 	"time"
 )
 
-// The five agent CLIs: how each is found, run headless and read.
+// The six agent CLIs: how each is found, run headless and read.
 
 var providerNames = []string{"claude", "codex", "agy", "cursor", "kiro", "opencode"}
 

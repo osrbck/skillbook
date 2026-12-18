@@ -1,10 +1,10 @@
-# Agentack 2.1 — agentic stack
+# Agentack — agentic stack
 
 **A conductor-led, multi-provider agent workflow for full stack projects, in any language and architecture.**
 
 Call `/agentack` in Claude Code, Codex, Antigravity or Kiro and your session becomes a *conductor*: it measures the
 task, picks the smallest crew that can finish it correctly, and routes each role to the right
-model on the agent CLIs you already use: Claude Code, Codex, Antigravity, Cursor, Kiro.
+model on the agent CLIs you already use: Claude Code, Codex, Antigravity, Cursor, Kiro, OpenCode.
 
 It reads your project first: Go, Java, Kotlin, C#, Node/TypeScript, Python, Ruby, PHP, Elixir, Rust
 on the backend; Angular, React, Next.js, Vue, Nuxt, Svelte, Flutter and more on the front; a modular
@@ -150,8 +150,9 @@ architecture: [`references/architecture/`](skills/agentack/references/architectu
 | **S1** | mechanical | scout, contract-guard | Haiku | GPT-6 Luna | Gemini 4 Hydrogen | Auto | Auto |
 | | **can conduct** | | yes | yes | yes | yes, on a named Opus-class model | no |
 
-Four of the five can host the conductor: Claude Code, Codex, Antigravity and Kiro. Cursor is a
-worker only. Kiro and Cursor cover S1 and S2 out of the box (Auto, Composer); for review and
+Four can host the conductor: Claude Code, Codex, Antigravity and Kiro. Cursor and OpenCode are
+workers only; OpenCode is not in the table because its models are whatever you have set up in
+it, local ones included. Kiro and Cursor cover S1 and S2 out of the box (Auto, Composer); for review and
 decision roles they need a model you name, because Auto does not say which model answers. These
 are defaults: what your roster really contains depends on your
 accounts and is shown by `/agentack roster`. Details: [`providers.md`](skills/agentack/references/providers.md).
@@ -247,7 +248,7 @@ code is never edited, and breaking changes need a new version and your approval.
 - **Conductor:** Claude Code, Codex, Antigravity (app, IDE or CLI) or Kiro (IDE or CLI), on a
   plan-and-review class model (Opus, GPT-6.3 Astra, Gemini 4 Neon or above; in Kiro a named
   Opus-class model, not Auto). On a smaller model Agentack warns and asks before continuing.
-- **Providers:** at least one of Claude Code, Codex, Antigravity (`agy`), Cursor CLI, Kiro CLI.
+- **Providers:** at least one of Claude Code, Codex, Antigravity (`agy`), Cursor CLI, Kiro CLI, OpenCode.
   A CLI only has to be installed and signed in. You do not have to work in it: call `/agentack`
   from the desktop app or the IDE, and the workers run through the CLIs in the background.
 - git, and your project in a git repository. macOS, Linux and Windows, x86-64 and arm64.
@@ -270,6 +271,7 @@ needed). Then run `/agentack setup` once. Project guides written for 0.1 keep wo
 | Provider | State |
 |---|---|
 | Claude Code, Codex, Antigravity, Kiro, Cursor | tested against the real CLIs, and covered by simulated tests |
+| OpenCode | tested against the real CLI (2.6.3) by its contributor, and covered by simulated tests |
 | Project scan (`init`) | covered by tests on sample repositories; real repositories will surface gaps |
 | Image generation | experimental: depends on each CLI's own image tool |
 
@@ -289,7 +291,7 @@ skillbook/
 ├── skills/agentack/
 │   ├── SKILL.md              # the conductor
 │   ├── roles/                # 10 provider- and stack-neutral role prompts
-│   ├── references/           # sizing, providers, strengths, contracts, stacks, architecture/
+│   ├── references/           # setup, roster, init, sizing, providers, strengths, contracts, stacks, architecture/ …
 │   └── templates/            # plan, backend design, design note, ADR, briefs per model style
 └── docs/agentack/            # diagrams
 ```
