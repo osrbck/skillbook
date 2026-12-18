@@ -1,6 +1,7 @@
 ---
 name: deepsearch
 description: Researches a topic with a team of agents and has the result reviewed before it is written up. The session that is called becomes the orchestrator - it frames the question, gives each researcher a persona and an angle of their own, and writes the final document. A degree sets the size and strength of the team - low (2 researchers on fast models), medium (3 on thorough models), hard (4 on the strongest models plus a second review panel); the reviewer always runs on the strongest model. Researchers work in parallel through the provider CLIs (Claude Code, Codex, Antigravity, Kiro) with web tools only, a reviewer checks their sources and sends back what does not hold, the orchestrator reflects and may open another round for what is still open, and a writer turns the reviewed research into one cited document whose sources are checked. Runs only when called with /deepsearch - "/deepsearch hard <topic>", or setup, verify, init, roster.
+compatibility: Needs the skillbook program (npx @osrbck/skillbook install deepsearch), network access, and the CLI of at least one provider (Claude Code, Codex, Antigravity or Kiro).
 disable-model-invocation: true
 ---
 
@@ -15,11 +16,15 @@ Talk to the user in their language. Run the helper from the folder the user is w
 (in PowerShell, put `& ` in front of the quoted path):
 
 ```bash
-"{{skillbook}}" deepsearch <command> [flags]
+"skillbook" deepsearch <command> [flags]
 ```
 
-Below, `$R` stands for the start of that line: `"{{skillbook}}" deepsearch`. It prints JSON; the
+Below, `$R` stands for the start of that line: `"skillbook" deepsearch`. It prints JSON; the
 `next` field says what to do next. Exit code 2 = it refused, `text` says why.
+
+If the shell cannot find `skillbook`, use `"$HOME/.skillbook/bin/skillbook"` in its place. If that
+is missing too, tell the user to install it (`npx @osrbck/skillbook install deepsearch`, or see
+github.com/osrbck/skillbook) and stop: never install it yourself without their yes.
 
 ## The call
 

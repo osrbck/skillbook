@@ -1533,14 +1533,25 @@ func TestBackendArchitectPlansOnS3AndGetsTheBackendUnitWithItsBoundaries(t *test
 // -- what only the Go helper has ---------------------------------------------------------------
 
 // The skill's files are found in the agents' homes when no variable names the folder: the
-// host's own first, then the others in a fixed order.
+// host's own first, then the others in a fixed order. A skill copied anywhere else still works:
+// the copy built into the program is written to the state folder and used.
 func TestSkillFolderIsFoundInTheAgentsHomes(t *testing.T) {
 	k := setup(t)
 	k.providers("claude")
 	delete(k.env, skillDirEnv)
-	code, d := k.run("new-brief", "scout")
-	k.eq(code, 2)
-	k.has(d["error"], "skillbook install agentack")
+	code, b := k.run("new-brief", "scout")
+	k.eq(code, 0, b)
+	k.has(k.read(fmt.Sprint(b["path"])), "<!-- Style:", "the built-in copy has the real templates")
+	built, _ := filepath.Glob(filepath.Join(fmt.Sprint(k.env["XDG_STATE_HOME"]), "agentack", "skill-*", "roles", "scout.md"))
+	k.eq(len(built), 1, built)
+	_, d := k.run("dispatch", "--role", "scout", "--brief", k.brief, "--in", "kiro")
+	_, w := k.run("wait", d["run_id"], "--timeout", 60)
+	k.eq(w["all_finished"], true, w)
+	log := k.fakeLog()
+	k.eq(log[len(log)-1]["prompt_has_brief"], true, "the detached run reads the built-in role")
+	k.run("new-brief", "scout")
+	again, _ := filepath.Glob(filepath.Join(fmt.Sprint(k.env["XDG_STATE_HOME"]), "agentack", "*skill-*"))
+	k.eq(len(again), 1, again, "written once, with nothing left over")
 	install := func(home, marker string) {
 		dir := filepath.Join(fmt.Sprint(k.env["HOME"]), filepath.FromSlash(home), "skills", "agentack")
 		k.write(filepath.Join(dir, "SKILL.md"), "x")
@@ -1548,15 +1559,15 @@ func TestSkillFolderIsFoundInTheAgentsHomes(t *testing.T) {
 		k.write(filepath.Join(dir, "templates", "briefs", "rules.md"), "# Brief · <role> from "+marker+"\n")
 	}
 	install(".kiro", "kiro")
-	_, b := k.run("new-brief", "scout")
+	_, b = k.run("new-brief", "scout")
 	k.has(k.read(fmt.Sprint(b["path"])), "scout from kiro")
 	install(".codex", "codex")
 	_, b = k.run("new-brief", "scout")
 	k.has(k.read(fmt.Sprint(b["path"])), "scout from codex", "Codex comes before Kiro")
 	_, d = k.run("dispatch", "--role", "scout", "--brief", k.brief, "--in", "kiro")
-	_, w := k.run("wait", d["run_id"], "--timeout", 60)
+	_, w = k.run("wait", d["run_id"], "--timeout", 60)
 	k.eq(w["all_finished"], true, w)
-	log := k.fakeLog()
+	log = k.fakeLog()
 	k.has(log[len(log)-1]["how"], "as kiro says", "the detached run reads the role from the host's own skill folder")
 }
 

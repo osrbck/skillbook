@@ -1,6 +1,7 @@
 ---
 name: worklog
 description: Scans local AI coding sessions (Claude Code, Codex, Antigravity, Kiro, OpenCode/OpenChamber) for a time range and writes a bullet-point report of the work done, grouped by project with time estimates, commits and issue keys. Use when the user runs /worklog or asks what they worked on in a period.
+compatibility: Needs the skillbook program (npx @osrbck/skillbook install worklog). Claude Code, Codex, Antigravity or Kiro.
 disable-model-invocation: true
 ---
 
@@ -11,13 +12,17 @@ period, has the smallest current model of the provider you are running in write 
 and prints it. **You do not read sessions, summarise or write the report yourself.**
 
 ```bash
-"{{skillbook}}" worklog report <range> --in <claude|codex|agy|kiro> --lang <language> [flags]
+"skillbook" worklog report <range> --in <claude|codex|agy|kiro> --lang <language> [flags]
 ```
 
 In PowerShell put `& ` in front of the command. `--in` is the provider you are running in right
 now: Claude Code → `claude`, Codex → `codex`, Antigravity → `agy`, Kiro → `kiro`. `--lang` is
 the language the user writes in (`English`, `Türkçe`, …). The helper reads the sessions of all
 the tools, whichever one you are running in, and only reads.
+
+If the shell cannot find `skillbook`, use `"$HOME/.skillbook/bin/skillbook"` in its place. If that
+is missing too, tell the user to install it (`npx @osrbck/skillbook install worklog`, or see
+github.com/osrbck/skillbook) and stop: never install it yourself without their yes.
 
 ## Range
 
@@ -60,9 +65,9 @@ no advice, no closing sentence. Do not write a file unless the user asks for one
 
 ## When the user asks something else
 
-- Why a tool is missing: `"{{skillbook}}" worklog --doctor` shows which session sources were
+- Why a tool is missing: `"skillbook" worklog --doctor` shows which session sources were
   found and where.
-- The data itself: `"{{skillbook}}" worklog <range> --pretty` prints the digest as JSON
+- The data itself: `"skillbook" worklog <range> --pretty` prints the digest as JSON
   (projects, sessions, minutes, commits) without writing a report.
 
 ## Rules

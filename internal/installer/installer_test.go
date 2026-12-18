@@ -1,13 +1,22 @@
 package installer
 
 import (
+	"io/fs"
 	"os"
+	"path"
 	"path/filepath"
 	"runtime"
 	"strings"
 	"testing"
 	"testing/fstest"
+
+	"github.com/osrbck/skillbook"
 )
+
+// alphaSkill calls the program twice, and names it three more ways that are not a call.
+const alphaSkill = "---\nname: alpha\ndescription: Does alpha things.\n---\n\nRun " + Command + " alpha go\n\n" +
+	"If `skillbook` is not found, use `\"$HOME/.skillbook/bin/skillbook\"`, or install it: " +
+	"`npx @osrbck/skillbook install alpha`.\n\nThen " + Command + " alpha done.\n"
 
 type machine struct {
 	Env
@@ -25,13 +34,14 @@ func newMachine(t *testing.T, env map[string]string) *machine {
 	m := &machine{out: &strings.Builder{}, errs: &strings.Builder{}, home: home}
 	m.Env = Env{
 		Skills: fstest.MapFS{
-			"alpha/SKILL.md":                 {Data: []byte("---\nname: alpha\ndescription: Does alpha things.\n---\n\nRun \"" + Placeholder + "\" alpha go\n")},
+			"alpha/SKILL.md":                 {Data: []byte(alphaSkill)},
 			"alpha/README.md":                {Data: []byte("for people")},
 			"alpha/README.tr.md":             {Data: []byte("insanlar için")},
 			"alpha/CHANGELOG.md":             {Data: []byte("changes")},
 			"alpha/CONTRIBUTING.md":          {Data: []byte("how to help")},
 			"alpha/install.hook.sh":          {Data: []byte("echo old")},
-			"alpha/references/README.md":     {Data: []byte("a reference the agent reads; see " + Placeholder)},
+			"alpha/references/README.md":     {Data: []byte("a reference the agent reads; see " + Command + " alpha --help")},
+			"alpha/templates/example.json":   {Data: []byte(`{"name": "skillbook"}`)},
 			"beta/SKILL.md":                  {Data: []byte("---\nname: beta\ndescription: Does beta things.\n---\n")},
 			"beta/scripts/beta.py":           {Data: []byte("print('beta')\n")},
 			"beta/scripts/core/__init__.py":  {Data: []byte("")},
@@ -276,5 +286,90 @@ func TestInstallingAgentackRetiresWhatOlderVersionsLeft(t *testing.T) {
 	}
 	if read(t, m.path(".config", "agentack", "config.json")) != `{"roster": 1}` {
 		t.Error("and its roster is kept under the current name")
+	}
+}
+
+// Only the quoted command name changes, in every Markdown file of the skill and nowhere else.
+func TestOnlyTheQuotedCommandIsReplaced(t *testing.T) {
+	m := newMachine(t, nil)
+	if code := m.Install([]string{"alpha", "--codex"}); code != 0 {
+		t.Fatalf("exit %d: %s%s", code, m.out, m.errs)
+	}
+	quoted := `"` + filepath.ToSlash(m.BinPath()) + `"`
+	dir := m.path(".codex", "skills", "alpha")
+	skill := read(t, filepath.Join(dir, "SKILL.md"))
+	if want := strings.ReplaceAll(alphaSkill, Command, quoted); skill != want {
+		t.Errorf("SKILL.md:\n%s\nwant:\n%s", skill, want)
+	}
+	if strings.Count(skill, quoted) != 2 || strings.Contains(skill, Command) {
+		t.Errorf("both calls point at the binary: %s", skill)
+	}
+	for _, kept := range []string{"`skillbook`", `"$HOME/.skillbook/bin/skillbook"`, "npx @osrbck/skillbook install alpha"} {
+		if !strings.Contains(skill, kept) {
+			t.Errorf("%s is not a call and stays as it is", kept)
+		}
+	}
+	if got := read(t, filepath.Join(dir, "templates", "example.json")); got != `{"name": "skillbook"}` {
+		t.Errorf("a file that is not Markdown is copied as it is: %s", got)
+	}
+}
+
+// A skill installed by an older version (another path written in, files it no longer has) is
+// replaced by the current one as a whole.
+func TestAnOlderInstallIsReplacedWhole(t *testing.T) {
+	m := newMachine(t, map[string]string{"SKILLBOOK_HOME": filepath.Join(t.TempDir(), "sb")})
+	dir := m.path(".claude", "skills", "alpha")
+	os.MkdirAll(filepath.Join(dir, "references"), 0o755)
+	os.WriteFile(filepath.Join(dir, "SKILL.md"), []byte("Run \"/old/place/skillbook\" alpha go\nRun \"{{skillbook}}\" alpha go\n"), 0o644)
+	os.WriteFile(filepath.Join(dir, "references", "gone.md"), []byte("dropped since"), 0o644)
+	if code := m.Install([]string{"alpha", "--claude"}); code != 0 {
+		t.Fatalf("exit %d: %s%s", code, m.out, m.errs)
+	}
+	want := strings.ReplaceAll(alphaSkill, Command, `"`+filepath.ToSlash(m.BinPath())+`"`)
+	if got := read(t, filepath.Join(dir, "SKILL.md")); got != want {
+		t.Errorf("SKILL.md is the current one, calling the current binary:\n%s", got)
+	}
+	if exists(filepath.Join(dir, "references", "gone.md")) {
+		t.Error("a file the current version does not have is gone")
+	}
+}
+
+// The skills in this repository: installed, every call in their Markdown points at the binary
+// and nothing else changes; copied as they are, they call the program by name.
+func TestTheRealSkillsCallTheProgramByNameUntilInstalled(t *testing.T) {
+	real, err := fs.Sub(skillbook.Skills, "skills")
+	if err != nil {
+		t.Fatal(err)
+	}
+	m := newMachine(t, nil)
+	m.Skills = real
+	if code := m.Install([]string{"--kiro"}); code != 0 {
+		t.Fatalf("exit %d: %s%s", code, m.out, m.errs)
+	}
+	quoted := `"` + filepath.ToSlash(m.BinPath()) + `"`
+	calls := 0
+	fs.WalkDir(real, ".", func(p string, d fs.DirEntry, err error) error {
+		if err != nil || d.IsDir() || path.Ext(p) != ".md" || repoOnly(strings.SplitN(p, "/", 2)[1]) {
+			return err
+		}
+		source, _ := fs.ReadFile(real, p)
+		if strings.Contains(string(source), "{{") {
+			t.Errorf("%s: a {{placeholder}} is left; skills call %s", p, Command)
+		}
+		calls += strings.Count(string(source), Command)
+		got := read(t, m.path(".kiro", "skills", filepath.FromSlash(p)))
+		if want := strings.ReplaceAll(string(source), Command, quoted); got != want {
+			t.Errorf("%s: only %s changes when installed", p, Command)
+		}
+		return nil
+	})
+	for _, s := range m.List() {
+		skill, _ := fs.ReadFile(real, s.Name+"/SKILL.md")
+		if !strings.Contains(string(skill), Command+" "+s.Name+" ") {
+			t.Errorf("%s/SKILL.md calls its helper as %s %s …", s.Name, Command, s.Name)
+		}
+	}
+	if calls == 0 {
+		t.Error("no skill calls the program")
 	}
 }

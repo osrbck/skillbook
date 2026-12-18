@@ -1,6 +1,7 @@
 ---
 name: gitcommit
 description: Turns the changes in the working tree into a few clean, professional commits and pushes them, in one command and with very few tokens. A helper script scans everything that changed (whoever made it and whenever), lets the smallest current model of the provider in use (Claude, Codex, Antigravity or Kiro) write the commit plan, commits under the user's own name with no co-author or AI attribution, in the repository's own convention and language, and pushes to whatever remote the project has. Called together with a task, the task is done first and committed at the end. Runs only when called with /gitcommit.
+compatibility: Needs the skillbook program (npx @osrbck/skillbook install gitcommit) and git. Claude Code, Codex, Antigravity or Kiro.
 disable-model-invocation: true
 ---
 
@@ -12,11 +13,15 @@ user's own name, pushes them and prints a short report. **You do not read diffs,
 or write messages yourself, and you add no words of your own.**
 
 ```bash
-"{{skillbook}}" gitcommit run --in <claude|codex|agy|kiro> [flags]
+"skillbook" gitcommit run --in <claude|codex|agy|kiro> [flags]
 ```
 
 Run it from the project folder (in PowerShell, put `& ` in front of the quoted path). `--in` is the provider you are running in right now:
 Claude Code → `claude`, Codex → `codex`, Antigravity → `agy`, Kiro → `kiro`.
+
+If the shell cannot find `skillbook`, use `"$HOME/.skillbook/bin/skillbook"` in its place. If that
+is missing too, tell the user to install it (`npx @osrbck/skillbook install gitcommit`, or see
+github.com/osrbck/skillbook) and stop: never install it yourself without their yes.
 
 ## Flags
 

@@ -5,6 +5,9 @@ on:
     branches: [main]
   pull_request:
 
+permissions:
+  contents: read
+
 jobs:
   validate:
     runs-on: ubuntu-latest
@@ -80,5 +83,7 @@ jobs:
           "$bin" worklog --doctor
           "$bin" deepsearch detect
           "$bin" agentack detect
+          # a skill copied as it is calls the program by name
+          PATH="$(dirname "$bin"):$PATH" sh -c "$(sed -n 's/^\("skillbook" gitcommit\) run .*/\1 --version/p' skills/gitcommit/SKILL.md)"
           "$bin" uninstall
           test ! -e "$home/.claude/skills/gitcommit"

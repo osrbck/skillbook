@@ -13,8 +13,9 @@ context to save tokens, and do not add words to `SKILL.md` that the helper could
 ## Where things are
 
 The helper is Go and is part of the one skillbook program (`skillbook gitcommit …`), so the
-skill needs no interpreter on the user's machine. `SKILL.md` names the program as
-`{{skillbook}}`; `skillbook install` replaces that with the path it was installed to.
+skill needs no interpreter on the user's machine. `SKILL.md` calls the program as
+`"skillbook"`, so a copy of the skill works wherever the program is on PATH; `skillbook install`
+writes the path it was installed to in its place.
 
 | File in `internal/gitcommit` | Holds |
 |---|---|
@@ -67,4 +68,5 @@ CI runs the tests on Linux, macOS and Windows.
 ## Pull requests
 
 Say which agent and which git version you tested with. Update
-`skills/gitcommit/CHANGELOG.md` under "Unreleased". And yes: commit it with `/gitcommit`.
+the root `CHANGELOG.md` under "Unreleased", the line starting with `gitcommit`. And yes: commit
+it with `/gitcommit`.

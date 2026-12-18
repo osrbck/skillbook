@@ -16,9 +16,11 @@ import (
 	"strings"
 )
 
-// Placeholder stands in a skill's Markdown files for the path of this program. `install`
-// replaces it, so a skill calls the binary it was installed with and nothing has to be on PATH.
-const Placeholder = "{{skillbook}}"
+// Command is how a skill's Markdown calls this program: its name in double quotes, which a shell
+// finds on PATH, so a skill copied as it is works wherever the program is on PATH. `install`
+// writes the quoted path of the installed binary in its place, so an installed skill calls the
+// binary it was installed with and nothing has to be on PATH.
+const Command = `"skillbook"`
 
 // Env is what the installer knows about the machine. Tests give it a made-up one.
 type Env struct {
@@ -333,13 +335,19 @@ func (e Env) copySkill(skill, dest, bin string) error {
 		mode := os.FileMode(0o644)
 		switch path.Ext(rel) {
 		case ".md":
-			// with / on every system: it works in PowerShell, cmd and Git Bash alike
-			data = []byte(strings.ReplaceAll(string(data), Placeholder, filepath.ToSlash(bin)))
+			data = []byte(pointAt(string(data), bin))
 		case ".py", ".sh":
 			mode = 0o755
 		}
 		return os.WriteFile(to, data, mode)
 	})
+}
+
+// pointAt makes a skill's Markdown call the binary at bin: every Command becomes bin in double
+// quotes, written with / on every system (it works in PowerShell, cmd and Git Bash alike).
+// Nothing else in the text changes.
+func pointAt(text, bin string) string {
+	return strings.ReplaceAll(text, Command, `"`+filepath.ToSlash(bin)+`"`)
 }
 
 // needsPython: a skill whose helper has not been moved into the binary yet.
