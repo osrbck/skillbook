@@ -9,7 +9,8 @@ Each skill has its own contributing notes, for example
 [skills/gitcommit/CONTRIBUTING.md](skills/gitcommit/CONTRIBUTING.md),
 [skills/deepsearch/CONTRIBUTING.md](skills/deepsearch/CONTRIBUTING.md) and
 [skills/worklog/CONTRIBUTING.md](skills/worklog/CONTRIBUTING.md). Note your change under
-"Unreleased" in that skill's `CHANGELOG.md`.
+"Unreleased" in the root `CHANGELOG.md`, the line starting with the skill's name: a skill has no
+version or changelog of its own, it carries the version of the skillbook program.
 
 ## Adding a skill
 
@@ -20,11 +21,14 @@ Each skill has its own contributing notes, for example
    - `description`: what the skill does **and when to use it**, in one paragraph. Agents decide
      whether to load a skill from this line alone, so make it specific.
 3. Keep `SKILL.md` focused. Put long reference material in `references/`, and tell the agent in
-   `SKILL.md` when to read it.
+   `SKILL.md` when to read it. `scripts/validate.py` refuses a `SKILL.md` of 24,000 bytes or
+   more: Antigravity cuts a longer one when it preloads it.
 4. If the skill needs a helper (code that must do the same thing every time), write it in Go as
    `internal/<your-skill>/` and add it as a command in `cmd/skillbook/main.go`, with tests next
-   to it. `SKILL.md` calls it as `"{{skillbook}}" <your-skill> …`: `skillbook install` replaces
-   `{{skillbook}}` with the path of the program. See `internal/gitcommit` for the shape.
+   to it. `SKILL.md` calls it as `"skillbook" <your-skill> …`, quotes included: a copy of the
+   skill then works wherever the program is on PATH, and `skillbook install` writes the installed
+   program's full path in place of `"skillbook"`. Copy the "If the shell cannot find `skillbook`"
+   lines from another skill. See `internal/gitcommit` for the shape.
 5. Write `README.md` for people (what it does, how to use it, an example). A Turkish
    `README.tr.md` is welcome.
 6. If the skill needs a step after installing (a check, a message), add it to `afterInstall` in
@@ -64,18 +68,30 @@ Each skill has its own contributing notes, for example
 
 For maintainers. One workflow, `.github/workflows/release.yml`, publishes a version everywhere:
 
-1. Move the "Unreleased" notes in the changelogs under the new version.
+1. Move the "Unreleased" notes in `CHANGELOG.md` under the new version. It is the version of
+   everything: the program, the npm packages and every skill.
 2. Start the release: push a tag (`git tag v1.2.3 && git push origin v1.2.3`), or open
-   Actions → release → "Run workflow" and type the version (the tag is made for you).
-3. The `release` job tests, builds the six binaries with their `SHA256SUMS` and publishes them
-   as a GitHub release. `install.sh` and `install.ps1` download from the latest release.
-4. The `npm` job downloads those same files from the release, checks them, turns them into
-   packages with `scripts/npm-build.mjs` and publishes them: one package per system
-   (`@osrbck/skillbook-<platform>-<arch>`) and then `@osrbck/skillbook`, the launcher that
-   depends on them.
+   Actions → release → "Run workflow" and type the version (the tag is made for you). The
+   version is `v` and three numbers, nothing else.
+3. The `release` job tests, builds the six binaries with their `SHA256SUMS`, signs a build
+   provenance attestation for each file and publishes them as a GitHub release: a draft first,
+   which is published once every file is on it. `install.sh` and `install.ps1` download from
+   the latest release.
+4. The `npm` job downloads those same files, checks them against `SHA256SUMS` and their
+   attestations, turns them into packages with `scripts/npm-build.mjs` and publishes them: one
+   package per system (`@osrbck/skillbook-<platform>-<arch>`), then, once npm has made all six
+   downloadable, `@osrbck/skillbook`, the launcher that depends on them.
 
-Running the workflow again for a version that is out already is safe: it publishes only what
-is missing, which is also how a release made before npm was set up gets its packages.
+Running the workflow again for the same version is safe and goes on from where it stopped: a
+published release is left as it is (a draft left by a run that was cut off is deleted and made
+again), and only the npm packages that are missing are published. npm scans every new version
+before anyone can download it, which may take 15 minutes or more; if the `npm` job gives up
+after 45 minutes, run it again later. Versions before v0.5.0 have no attestation, so the `npm`
+job no longer publishes them.
+
+To check a release by hand: `gh attestation verify skillbook-linux-amd64 --repo osrbck/skillbook`
+for a downloaded file, and `npm view @osrbck/skillbook@1.2.3 _npmUser` shows
+`GitHub Actions <npm-oidc-no-reply@github.com>` when npm trusted publishing was used.
 
 To try the packages without publishing:
 
@@ -90,18 +106,41 @@ node scripts/npm-build.mjs --version v0.0.1     # writes the seven packages to d
 
 The `go` job in CI does this on Linux, macOS and Windows and installs the result.
 
-### One-time npm setup
+### One-time setup
 
-The `npm` job is skipped until this is done.
+npm publishes through trusted publishing (OIDC): GitHub Actions proves to npm which workflow is
+running, and no npm token is stored anywhere. Until that is set up for a package, the `npm`
+job falls back to the repository secret `NPM_TOKEN`, if there is one. The `npm` job is
+skipped until the repository variable `NPM_PUBLISH` is `true`.
 
-1. Have an npm account that owns the `@osrbck` scope (the user `osrbck`, or an organisation of
-   that name), with two-factor authentication on. To publish under another name, change `name`
-   in `npm/package.json`; everything else follows it.
-2. For the first release, create a granular access token on npmjs.com with read and write
-   access to the scope's packages, and save it as the repository secret `NPM_TOKEN`
-   (Settings → Secrets and variables → Actions).
-3. Set the repository variable `NPM_PUBLISH` to `true` (same page, "Variables").
-4. After the first release, the seven packages exist. On npmjs.com, open each package's
-   settings and add a trusted publisher: GitHub Actions, this repository, workflow
-   `release.yml`. Then delete the `NPM_TOKEN` secret: later releases sign in through OIDC and
-   no token is stored anywhere.
+1. Immutable releases: repository Settings → General → "Releases" → tick "Enable release
+   immutability". It applies to releases published from then on, not to earlier ones.
+2. The `npm` environment: Settings → Environments → "New environment", name `npm`. Under
+   "Deployment branches and tags" choose "Selected branches and tags" and add a branch rule
+   `main` and a tag rule `v*`. A required reviewer here is optional: it makes the `npm` job
+   wait for your approval.
+3. Trusted publishing, for each of the seven packages, at most two days before the next
+   release (a configuration that has not published within two days expires). With npm 11.15
+   or later, signed in as the owner of `@osrbck` with two-factor authentication:
+
+   ```bash
+   for p in skillbook skillbook-linux-x64 skillbook-linux-arm64 skillbook-darwin-x64 \
+            skillbook-darwin-arm64 skillbook-win32-x64 skillbook-win32-arm64; do
+     npm trust github "@osrbck/$p" --repo osrbck/skillbook --file release.yml --env npm --allow-publish
+     sleep 2
+   done
+   ```
+
+   Or on npmjs.com, per package: Settings → "Trusted Publisher" → GitHub Actions, with
+   organization or user `osrbck`, repository `skillbook`, workflow filename `release.yml`,
+   environment name `npm`, and under allowed actions only `npm publish` (new configurations
+   allow only `npm stage publish` unless you change it).
+4. `NPM_PUBLISH` stays `true` (Settings → Secrets and variables → Actions → Variables).
+5. Release. Then check that every package of the new version was published by
+   `GitHub Actions` (`npm view <package>@<version> _npmUser`).
+6. Only then: on each package's npmjs.com Settings, under "Publishing access", choose "Require
+   two-factor authentication and disallow tokens"; delete the `NPM_TOKEN` repository secret;
+   and delete the token itself on npmjs.com (Access Tokens).
+
+To publish under another npm name, change `name` in `npm/package.json`; everything else
+follows it.

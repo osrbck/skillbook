@@ -5,6 +5,7 @@ import (
 	"errors"
 	"flag"
 	"fmt"
+	"github.com/osrbck/skillbook/internal/buildinfo"
 	"io"
 	"os"
 	"runtime"
@@ -390,7 +391,7 @@ func Main(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
 		return fail(err.Error())
 	}
 	if *version {
-		fmt.Fprintln(stdout, "gitcommit "+Version)
+		fmt.Fprintln(stdout, "gitcommit "+buildinfo.Version())
 		return 0
 	}
 	if global.NArg() == 0 {

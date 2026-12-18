@@ -1,7 +1,7 @@
 # <Project name>
 
 Save this as `CLAUDE.md` (Claude Code) and/or `AGENTS.md` (Codex and others). This project is run
-with Agentack 2.0; the values here override the skill's defaults.
+with Agentack; the values here override the skill's defaults.
 
 ## Apps
 | App | Path | Stack |

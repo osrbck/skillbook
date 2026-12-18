@@ -1,19 +1,21 @@
 # Changelog
 
-Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) · [Semantic Versioning](https://semver.org/).
+Since skillbook 0.5.0 this skill has no version of its own: it carries the version of the
+skillbook program, and its changes are listed in the [root changelog](../../CHANGELOG.md), each
+line starting with the skill's name. What follows is its history until then, under the version
+numbers it had.
 
-## [Unreleased]
+## In skillbook 0.3.0 and 0.4.0 - 2026-12-10
 
 ### Added
-- **OpenCode (`opencode`) provider:** runs headless via `opencode run --format json --archived --auto --standalone --model <provider>/<model>` (with `--agent plan` for read-only runs and prompt on stdin), reads available `provider/model` slugs from `opencode models`, and enables using custom OpenAI-compatible or local LLM providers configured in OpenCode.
+- Kiro (IDE and CLI) can host the conductor, like Claude Code, Codex and Antigravity: `--host kiro`
+  for `check-conductor` and `dispatch`, workers as CLI runs. The session should be on a named
+  Opus-class model; Auto is not accepted by the conductor check because it hides the model
+- Changing the roster in plain words ("put the mechanical work on Kiro"): the skill tells the
+  conductor how to translate such a request into `setup` flags, the setup summary and
+  `roster --md` say that the roster can be changed, and the README shows how
 
 ### Changed
-- Codex's S3 and S4 default to GPT-6.3 Astra (released 2026-12-11); the listing still picks
-  the newest Astra an account has, so GPT-6.2 Astra serves where 6.3 is missing. Ratings are
-  unchanged until 6.3 has independent numbers
-- Gemini 4 Argon is retired (2026-11-30) and is never used, even where `agy models` still lists
-  it: Antigravity's S2 to S4 run on Neon or Carbon, and Argon no longer counts as a conducting
-  model in Antigravity or Kiro
 - The helper is rewritten in Go and is part of the skillbook program (`skillbook agentack …`).
   Agentack no longer needs Python and runs on Windows as well as macOS and Linux. Commands,
   options, JSON and the files under `.agentack/` and in the config folder are the same, so an
@@ -57,14 +59,6 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) · [Semantic Ve
   account that gained a model later, therefore kept reporting that model as "not available on
   this account". `verify` now tests dropped tiers again and reports the ones that came back
   (`restored`); `setup` resolves them again for a provider it keeps
-
-### Added
-- Kiro (IDE and CLI) can host the conductor, like Claude Code, Codex and Antigravity: `--host kiro`
-  for `check-conductor` and `dispatch`, workers as CLI runs. The session should be on a named
-  Opus-class model; Auto is not accepted by the conductor check because it hides the model
-- Changing the roster in plain words ("put the mechanical work on Kiro"): the skill tells the
-  conductor how to translate such a request into `setup` flags, the setup summary and
-  `roster --md` say that the roster can be changed, and the README shows how
 
 ### Security
 - A project's `.agentack.json` can no longer change this machine's settings. It used to be merged

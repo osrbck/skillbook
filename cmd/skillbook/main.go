@@ -5,6 +5,7 @@ package main
 
 import (
 	"fmt"
+	"github.com/osrbck/skillbook/internal/buildinfo"
 	"io/fs"
 	"os"
 
@@ -41,6 +42,7 @@ func main() {
 	if os.Getenv(gitcommit.AskpassEnv) != "" {
 		return
 	}
+	buildinfo.Set(version)
 	os.Exit(run(os.Args[1:]))
 }
 
@@ -78,7 +80,7 @@ func run(args []string) int {
 		env.PrintList()
 		return 0
 	case "version", "--version", "-v":
-		fmt.Println("skillbook", version)
+		fmt.Println("skillbook", buildinfo.Version())
 		return 0
 	case "help", "--help", "-h":
 		fmt.Print(usage)

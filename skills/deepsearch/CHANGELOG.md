@@ -1,13 +1,13 @@
 # Changelog
 
-Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) · [Semantic Versioning](https://semver.org/).
+Since skillbook 0.5.0 this skill has no version of its own: it carries the version of the
+skillbook program, and its changes are listed in the [root changelog](../../CHANGELOG.md), each
+line starting with the skill's name. What follows is its history until then, under the version
+numbers it had.
 
-## [Unreleased]
+## In skillbook 0.3.0 and 0.4.0 - 2026-12-10
 
 ### Changed
-- Codex's `top` and `deep` default to GPT-6.3 Astra (released 2026-12-11); the newest Astra an
-  account lists is still preferred
-- Gemini 4 Argon is retired (2026-11-30) and is never used, even where `agy models` still lists it
 - The helper is rewritten in Go and is part of the skillbook program (`skillbook deepsearch …`).
   The skill no longer needs Python and runs on Windows as well as macOS and Linux. Commands,
   flags, JSON and the files of a run are the same: the old Python tests passed against the new

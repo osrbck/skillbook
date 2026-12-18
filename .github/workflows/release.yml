@@ -5,10 +5,11 @@ name: release
 #   - as a GitHub release, which is where install.sh and install.ps1 download it from;
 #   - as npm packages (`npx @osrbck/skillbook install`), made from those same release files.
 #
-# Two ways to start it: push a tag (git tag v0.3.0 && git push origin v0.3.0), or press
+# Two ways to start it: push a tag (git tag v0.5.0 && git push origin v0.5.0), or press
 # "Run workflow" on the Actions page and type the version; the tag is then made for you.
 # Running it again for a version that is already out is safe: what exists is left alone and
-# only what is missing is published (that is how npm is added to an earlier release).
+# only what is missing is published. A published release is never changed, so the workflow
+# also works when the repository makes releases immutable.
 #
 # npm is off until the repository variable NPM_PUBLISH is set to "true"; CONTRIBUTING.md
 # ("Releasing") has the one-time setup.
@@ -19,39 +20,80 @@ on:
   workflow_dispatch:
     inputs:
       version:
-        description: "Version to release, like v0.3.0 (the tag is created on this branch)"
+        description: "Version to release, like v0.5.0 (the tag is created on this branch)"
         required: true
 
 permissions:
   contents: read
 
+# One run per version at a time: a second one waits for the first instead of racing it.
+concurrency:
+  group: release-${{ inputs.version || github.ref_name }}
+  cancel-in-progress: false
+
 env:
   VERSION: ${{ inputs.version || github.ref_name }}
+
+# Named, bash runs with pipefail; unnamed it does not, and `npm publish | tee` would hide a
+# failed publish.
+defaults:
+  run:
+    shell: bash
 
 jobs:
   release:
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     permissions:
-      contents: write
-    env:
-      GH_TOKEN: ${{ github.token }}
+      contents: write       # the release and its tag
+      id-token: write       # signing the attestation
+      attestations: write   # storing it
     steps:
       - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
       - uses: actions/setup-go@v7
         with:
           go-version: stable
       - name: check the version
         run: |
-          case "$VERSION" in
-            v[0-9]*.[0-9]*.[0-9]*) ;;
-            *) echo "the version must look like v1.2.3, got: $VERSION" >&2; exit 1 ;;
-          esac
+          if ! [[ "$VERSION" =~ ^v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$ ]]; then
+            echo "the version must look like v1.2.3, got: $VERSION" >&2
+            exit 1
+          fi
       - name: is it out already?
         id: existing
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
-          if gh release view "$VERSION" >/dev/null 2>&1; then
-            echo "release $VERSION exists; leaving it as it is"
-            echo "found=true" >> "$GITHUB_OUTPUT"
+          # A draft is what a run that stopped halfway leaves behind. It was never published, so
+          # nobody has it and it is not immutable: delete it and make the release again.
+          for try in 1 2 3; do
+            draft="$(gh release view "$VERSION" --json isDraft --jq .isDraft 2>/dev/null)" || exit 0
+            case "$draft" in
+              false)
+                echo "release $VERSION exists; leaving it as it is"
+                echo "found=true" >> "$GITHUB_OUTPUT"
+                exit 0 ;;
+              true)
+                echo "deleting the unfinished draft of $VERSION"
+                gh release delete "$VERSION" --yes ;;
+              *)
+                echo "unexpected answer from gh about $VERSION: $draft" >&2
+                exit 1 ;;
+            esac
+          done
+          echo "the draft of $VERSION is still there; delete it on the releases page" >&2
+          exit 1
+      - name: the tag, if it exists, is this commit
+        if: steps.existing.outputs.found != 'true'
+        run: |
+          # The binaries are built from this commit. A tag pushed earlier may point elsewhere;
+          # then run the workflow from that tag ("Use workflow from" → Tags) or move the tag.
+          tagged="$(git ls-remote origin "refs/tags/$VERSION" "refs/tags/$VERSION^{}" | sort -k 2 | tail -n 1 | cut -f 1)"
+          if [ -n "$tagged" ] && [ "$tagged" != "$GITHUB_SHA" ]; then
+            echo "tag $VERSION is at $tagged, but this run builds $GITHUB_SHA" >&2
+            exit 1
           fi
       - name: test
         if: steps.existing.outputs.found != 'true'
@@ -67,8 +109,18 @@ jobs:
               -ldflags "-s -w -X main.version=$VERSION" -o "dist/skillbook-$os-$arch$ext" ./cmd/skillbook
           done
           (cd dist && sha256sum skillbook-* > SHA256SUMS && cat SHA256SUMS)
+      - name: attest
+        # Signed build provenance for every file: gh attestation verify <file> --repo <this repo>
+        if: steps.existing.outputs.found != 'true'
+        uses: actions/attest@v4
+        with:
+          subject-path: dist/*
       - name: publish
         if: steps.existing.outputs.found != 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        # With files, gh makes a draft, uploads them to it and only then publishes it. If that
+        # fails, gh deletes the draft; if the run is cut off, the step above does on the rerun.
         run: gh release create "$VERSION" dist/* --target "$GITHUB_SHA" --title "$VERSION" --generate-notes
 
   npm:
@@ -76,52 +128,96 @@ jobs:
     needs: release
     if: vars.NPM_PUBLISH == 'true'
     runs-on: ubuntu-latest
+    # The wait for npm below gives up after 45 minutes; this leaves room for the rest.
+    timeout-minutes: 60
+    # Named in the packages' trusted publisher settings on npmjs.com, and the place for
+    # deployment rules (CONTRIBUTING.md, "Releasing").
+    environment: npm
     permissions:
       contents: read
-      id-token: write   # npm trusted publishing and provenance
+      attestations: read   # checking the release files
+      id-token: write      # npm trusted publishing and provenance
     steps:
       - uses: actions/checkout@v7
         with:
           ref: refs/tags/${{ env.VERSION }}
+          persist-credentials: false
       - uses: actions/setup-node@v7
         with:
           node-version: 24
-          registry-url: https://registry.npmjs.org
       - name: take the binaries from the release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh release download "$VERSION" --dir dist
           (cd dist && sha256sum --check SHA256SUMS)
+          # and they are the ones the release job built from this tag (from v0.5.0 on; earlier
+          # releases have no attestation)
+          for file in dist/skillbook-*; do
+            gh attestation verify "$file" --repo "$GITHUB_REPOSITORY" \
+              --signer-workflow "$GITHUB_REPOSITORY/.github/workflows/release.yml" \
+              --source-digest "$(git rev-parse HEAD)"
+          done
       - name: build the packages
         run: node scripts/npm-build.mjs --version "$VERSION" --dist dist --out dist/npm
       - name: publish
         env:
-          # Empty when the packages use trusted publishing; then npm signs in through OIDC.
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+          # Only until trusted publishing is set up for all seven packages; see CONTRIBUTING.md.
+          NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
+          WAIT_MINUTES: 45
+          POLL_SECONDS: 30
         run: |
-          main="$(node -p "require('./npm/package.json').name.split('/').pop()")"
-          publish() {
-            name="$(node -p "require('./$1/package.json').name")"
-            version="$(node -p "require('./$1/package.json').version")"
-            if npm view "$name@$version" version >/dev/null 2>&1; then
-              echo "$name@$version is published already"
-            else
-              (cd "$1" && npm publish --access public --provenance)
-            fi
-          }
-          # The system packages first: the launcher depends on them. npm takes a few minutes
-          # to make a new version visible, and a launcher installed before its system package
-          # can be downloaded has no program to start, so wait until all six are there.
-          for dir in dist/npm/"$main"-*/; do publish "$dir"; done
-          for dir in dist/npm/"$main"-*/; do
-            name="$(node -p "require('./$dir/package.json').name")"
-            version="$(node -p "require('./$dir/package.json').version")"
-            for try in $(seq 1 90); do
-              if npm view "$name@$version" version >/dev/null 2>&1; then continue 2; fi
-              echo "waiting for $name@$version ($try)"; sleep 10
-            done
-            echo "$name@$version did not appear on npm within 15 minutes; run this workflow again later" >&2
+          # Trusted publishing needs npm 11.5.1 or later.
+          if [ "$(printf '%s\n' 11.5.1 "$(npm --version)" | sort -V | head -n 1)" != 11.5.1 ]; then
+            echo "npm $(npm --version) is too old for trusted publishing" >&2
             exit 1
+          fi
+          # npm publish signs in through OIDC first and uses the token only when that fails.
+          # Without the secret there is no token line at all: an empty one hides why OIDC failed.
+          npmrc="$RUNNER_TEMP/npmrc"
+          : > "$npmrc"
+          if [ -n "$NPM_TOKEN" ]; then
+            printf '%s\n' '//registry.npmjs.org/:_authToken=${NPM_TOKEN}' > "$npmrc"
+          fi
+
+          main="$(node -p "require('./npm/package.json').name.split('/').pop()")"
+          pkg() { node -p "const p = require('./$1/package.json'); p.name + '@' + p.version"; }
+          visible() { npm view "$1" version --prefer-online >/dev/null 2>&1; }
+          publish() {
+            if visible "$(pkg "$1")"; then echo "$(pkg "$1") is published already"; return; fi
+            if (cd "$1" && npm publish --userconfig "$npmrc" --access public --provenance) 2>&1 | tee "$RUNNER_TEMP/publish.log"; then
+              return
+            fi
+            if grep -qi 'previously published' "$RUNNER_TEMP/publish.log"; then
+              echo "so $(pkg "$1") was published by an earlier run; npm is still scanning it"
+              return
+            fi
+            return 1
+          }
+
+          # The system packages first: the launcher depends on them. npm scans a new version
+          # before anyone can download it, which may take 15 minutes or more, and a launcher
+          # that comes out before its system package has no program to start. So wait until
+          # all six can be downloaded, then publish the launcher.
+          pending=""
+          for dir in dist/npm/"$main"-*/; do
+            publish "$dir"
+            pending="$pending $(pkg "$dir")"
+          done
+          deadline=$(( $(date +%s) + WAIT_MINUTES * 60 ))
+          while :; do
+            left=""
+            for package in $pending; do
+              visible "$package" || left="$left $package"
+            done
+            pending="$left"
+            if [ -z "$pending" ]; then break; fi
+            if [ "$(date +%s)" -ge "$deadline" ]; then
+              echo "not on npm after $WAIT_MINUTES minutes:$pending" >&2
+              echo "Nothing is lost: run this workflow again later and it goes on from here." >&2
+              exit 1
+            fi
+            echo "waiting for npm:$pending"
+            sleep "$POLL_SECONDS"
           done
           publish "dist/npm/$main/"

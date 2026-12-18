@@ -35,9 +35,6 @@ import (
 	"github.com/osrbck/skillbook"
 )
 
-// Version of the deepsearch helper.
-const Version = "0.1.0"
-
 const (
 	minChars   = 200   // a shorter answer is not a piece of research
 	argvPrompt = 30000 // above this a prompt goes to the CLI as a file, not an argument

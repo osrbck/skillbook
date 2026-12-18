@@ -31,9 +31,6 @@ import (
 	"unicode/utf8"
 )
 
-// Version of the gitcommit helper.
-const Version = "0.3.0"
-
 const (
 	subjectMax   = 72 // hard limit; the skill aims for 50
 	bodyMaxLines = 5

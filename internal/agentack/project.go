@@ -1182,7 +1182,7 @@ func scan(root string) *Obj {
 		}
 	}
 	profile := obj(
-		"agentack", "2.1",
+		"agentack", "2.1", // the format of this profile, not a version of the skill
 		"architecture", obj("kind", kind, "confidence", sure, "why", why),
 		"units", found,
 		"unclaimed", unclaimed(root, found),

@@ -42,4 +42,4 @@ go test ./internal/deepsearch/      # from the skillbook root
 ## Pull requests
 
 Say which agent, which CLI versions and which degree you tested with. Update
-`skills/deepsearch/CHANGELOG.md` under "Unreleased".
+the root `CHANGELOG.md` under "Unreleased", the line starting with `deepsearch`.

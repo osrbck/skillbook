@@ -2,6 +2,7 @@ package deepsearch
 
 import (
 	"fmt"
+	"github.com/osrbck/skillbook/internal/buildinfo"
 	"os"
 	"path/filepath"
 	"regexp"
@@ -35,7 +36,7 @@ func cmdDetect(cfg *config) (*dict, error) {
 		}
 		rows = append(rows, info)
 	}
-	return obj("version", Version, "config", configPath(), "configured", cfg.configured, "providers", rows), nil
+	return obj("version", buildinfo.Version(), "config", configPath(), "configured", cfg.configured, "providers", rows), nil
 }
 
 // rosterPayload is the roster as it stands: the providers and their models, the team of each

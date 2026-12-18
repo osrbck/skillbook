@@ -4,6 +4,7 @@ import (
 	"errors"
 	"flag"
 	"fmt"
+	"github.com/osrbck/skillbook/internal/buildinfo"
 	"io"
 	"strings"
 )
@@ -69,7 +70,7 @@ func Main(args []string, stdin io.Reader, stdout, stderr io.Writer) (code int) {
 		return 0
 	}
 	if args[0] == "--version" || args[0] == "-version" {
-		fmt.Fprintln(stdout, "deepsearch "+Version)
+		fmt.Fprintln(stdout, "deepsearch "+buildinfo.Version())
 		return 0
 	}
 	name, args := args[0], args[1:]

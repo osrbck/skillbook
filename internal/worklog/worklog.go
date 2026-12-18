@@ -6,6 +6,7 @@ package worklog
 import (
 	"encoding/json"
 	"fmt"
+	"github.com/osrbck/skillbook/internal/buildinfo"
 	"io"
 	"strconv"
 	"strings"
@@ -148,7 +149,7 @@ func collect(o options, cfg config, start, end time.Time) digest {
 	if !o.doctor {
 		out = build(sessions, start, end, cfg, !o.noGit, o.project)
 	}
-	out.Sources, out.Version, out.ConfigError = sources, Version, cfg.fault
+	out.Sources, out.Version, out.ConfigError = sources, buildinfo.Version(), cfg.fault
 	return out
 }
 
@@ -166,7 +167,7 @@ func Main(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
 	for _, a := range args {
 		switch a {
 		case "--version":
-			fmt.Fprintln(stdout, "worklog", Version)
+			fmt.Fprintln(stdout, "worklog", buildinfo.Version())
 			return 0
 		case "-h", "--help", "help":
 			fmt.Fprint(stdout, usage)
@@ -196,7 +197,7 @@ func Main(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
 	data := collect(o, cfg, start, end)
 	switch {
 	case o.doctor:
-		out := map[string]any{"version": Version, "config": configPath(), "sources": data.Sources}
+		out := map[string]any{"version": buildinfo.Version(), "config": configPath(), "sources": data.Sources}
 		if cfg.fault != "" {
 			out["config_error"] = cfg.fault
 		}

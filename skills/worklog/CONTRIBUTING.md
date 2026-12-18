@@ -54,4 +54,4 @@ it: `go run ./cmd/skillbook worklog report yesterday --in claude`.
 ## Pull requests
 
 Describe the tool version you tested against and what a real session looked like (shape only,
-no content). Update `skills/worklog/CHANGELOG.md` under "Unreleased".
+no content). Note the change in the root `CHANGELOG.md` under "Unreleased", the line starting with `worklog`.

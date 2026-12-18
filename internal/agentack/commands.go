@@ -2,6 +2,7 @@ package agentack
 
 import (
 	"fmt"
+	"github.com/osrbck/skillbook/internal/buildinfo"
 	"io"
 	"os"
 	"os/exec"
@@ -256,7 +257,7 @@ func cmdDetect(c *call) int {
 	}
 	byFit := append([]string{}, installed...)
 	sort.SliceStable(byFit, func(a, b int) bool { return total(byFit[a]) > total(byFit[b]) })
-	return c.out(obj("version", version, "configured", c.configured(),
+	return c.out(obj("version", buildinfo.Version(), "configured", c.configured(),
 		"selected", c.cfg.get("order"), "host", detectHost(), "environment", environment(c.project),
 		"suggested_order", byFit, "ratings_reviewed", ratingsReviewed,
 		"note", "`auth` is only a hint read from files, env vars or a status command. "+
@@ -628,7 +629,7 @@ func cmdLimits(c *call) int {
 }
 
 func cmdDoctor(c *call) int {
-	report := obj("version", version, "config", configPath(), "configured", c.configured(), "host", detectHost())
+	report := obj("version", buildinfo.Version(), "config", configPath(), "configured", c.configured(), "host", detectHost())
 	found := []*Obj{}
 	report.set("providers", found)
 	if !c.on("ping") {

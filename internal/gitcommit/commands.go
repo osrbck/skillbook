@@ -2,6 +2,7 @@ package gitcommit
 
 import (
 	"fmt"
+	"github.com/osrbck/skillbook/internal/buildinfo"
 	"os"
 	"os/exec"
 	"path"
@@ -38,7 +39,7 @@ func cmdInspect(dir string) (M, error) {
 		if out(start, "rev-parse", "--is-bare-repository") == "true" {
 			blocker = M{"code": "bare-repository", "text": "this is a bare repository: nothing to commit here"}
 		}
-		return M{"version": Version, "repository": nil, "folder": start, "blockers": []M{blocker}}, nil
+		return M{"version": buildinfo.Version(), "repository": nil, "folder": start, "blockers": []M{blocker}}, nil
 	}
 	headRev := out(repo, "rev-parse", "-q", "--verify", "HEAD")
 	branch := out(repo, "symbolic-ref", "-q", "--short", "HEAD")
@@ -92,7 +93,7 @@ func cmdInspect(dir string) (M, error) {
 	}
 	shown := entries[:min(len(entries), maxChanges)]
 	return M{
-		"version": Version, "repository": repo, "branch": orNil(branch), "head": orRoot(headRev),
+		"version": buildinfo.Version(), "repository": repo, "branch": orNil(branch), "head": orRoot(headRev),
 		"first_commit": headRev == "", "identity": w.json(),
 		"remotes": remote.Remotes, "remote": orNil(remote.Remote), "upstream": orNil(remote.Upstream),
 		"url": orNil(remote.URL), "ahead": remote.Ahead, "behind": remote.Behind,

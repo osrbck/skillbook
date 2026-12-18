@@ -46,7 +46,7 @@ Rules:
 - **Prefer measurable rules** ("more than 5 files") over vague ones ("complex tasks").
 - The helper stays standard-library-only and makes no network calls. Windows counts: build paths
   with `filepath` and keep what differs per system in the `*_unix.go` and `*_windows.go` files.
-- Update `skills/agentack/CHANGELOG.md` under "Unreleased".
+- Note the change in the root `CHANGELOG.md` under "Unreleased", the line starting with `agentack`.
 
 ```bash
 go test ./internal/agentack/      # from the skillbook root

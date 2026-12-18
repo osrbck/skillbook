@@ -8,6 +8,7 @@ import (
 	"database/sql"
 	"encoding/json"
 	"fmt"
+	"github.com/osrbck/skillbook/internal/buildinfo"
 	"io"
 	"os"
 	"os/exec"
@@ -582,7 +583,7 @@ func TestCLI(t *testing.T) {
 	var data digest
 	must(json.Unmarshal([]byte(stdout), &data))
 	eq(t, data.Totals.Projects, 1)
-	eq(t, data.Version, Version)
+	eq(t, data.Version, buildinfo.Version())
 
 	code, stdout, _ = run(nil, "--doctor", "--sources", "claude,nope")
 	eq(t, code, 0)

@@ -3,6 +3,7 @@ package deepsearch
 import (
 	"bufio"
 	"fmt"
+	"github.com/osrbck/skillbook/internal/buildinfo"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -87,7 +88,7 @@ func codexModels(binary string) []model {
 	for i, method := range []string{"initialize", "model/list"} {
 		params := obj()
 		if method == "initialize" {
-			params = obj("clientInfo", obj("name", "deepsearch", "version", Version))
+			params = obj("clientInfo", obj("name", "deepsearch", "version", buildinfo.Version()))
 		}
 		line := inline(obj("jsonrpc", "2.0", "id", i+1, "method", method, "params", params))
 		if _, err := stdin.Write([]byte(line + "\n")); err != nil {

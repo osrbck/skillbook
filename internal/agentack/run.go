@@ -4,13 +4,12 @@ package agentack
 
 import (
 	"fmt"
+	"github.com/osrbck/skillbook/internal/buildinfo"
 	"io"
 	"strings"
 )
 
-const version = "2.1.0"
-
-const usage = `Agentack 2.1 helper: detect agent CLIs, read the project, keep the roster, dispatch roles, track limits.
+const usage = `agentack helper: detect agent CLIs, read the project, keep the roster, dispatch roles, track limits.
 
   detect                          which agent CLIs are installed (JSON)
   setup --providers a,b [...]     save the roster for the chosen providers
@@ -90,7 +89,7 @@ func globals(argv []string, stdout io.Writer) (project string, rest []string, st
 		name, value, inline := strings.Cut(argv[0], "=")
 		switch {
 		case name == "--version":
-			fmt.Fprintln(stdout, "agentack "+version)
+			fmt.Fprintln(stdout, "agentack "+buildinfo.Version())
 			return "", nil, true
 		case name == "-h" || name == "--help":
 			fmt.Fprint(stdout, usage)

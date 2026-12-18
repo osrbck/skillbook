@@ -7,9 +7,6 @@ import (
 	"regexp"
 )
 
-// Version is the version of the worklog skill.
-const Version = "0.3.0"
-
 // config is ~/.config/worklog/config.json; every key is optional.
 type config struct {
 	Sources         []string          `json:"sources"`           // adapters to run

@@ -2,6 +2,7 @@ package deepsearch
 
 import (
 	"fmt"
+	"github.com/osrbck/skillbook/internal/buildinfo"
 	"os"
 	"path/filepath"
 	"sort"
@@ -70,7 +71,7 @@ func cmdStart(a startArgs, cfg *config) (*dict, error) {
 	if language == "" {
 		language = cfg.str("language")
 	}
-	writeJSON(crewFile(run), obj("version", Version, "topic", topic, "degree", a.degree, "settings", cfg.sub("degrees").sub(a.degree),
+	writeJSON(crewFile(run), obj("version", buildinfo.Version(), "topic", topic, "degree", a.degree, "settings", cfg.sub("degrees").sub(a.degree),
 		"language", orNil(language), "timeouts", cfg.get("timeouts"), "project", cfg.project,
 		"link_check", !cfg.has("link_check") || cfg.is("link_check"), "earlier", orNil(earlier), "agents", agents, "created", timestamp()))
 	plan := filepath.Join(run, "plan.md")

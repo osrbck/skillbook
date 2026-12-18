@@ -1,12 +1,80 @@
 # Changelog
 
-Changes to the repository itself (installer, layout, tooling). Each skill keeps its own changelog
-in `skills/<skill>/CHANGELOG.md`.
+Changes to skillbook: the program, the installer and the four skills. A line about a skill starts
+with its name. Until 0.5.0 each skill had a version and a changelog of its own; that history is in
+`skills/<skill>/CHANGELOG.md`.
 
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Since 0.3.0 the repository has
 versions: a version is a release of the skillbook program, on GitHub and on npm.
 
 ## [Unreleased]
+
+## [0.5.0] - 2026-12-18
+
+Skills work without our installer, release files prove where they were built, and there is a first
+evaluation.
+
+### Added
+- `agentack`: OpenCode (`opencode`) as a sixth provider, for workers on any model set up in
+  OpenCode, local ones and OpenAI-compatible gateways included. Models are read from `opencode
+  models` (embedding, speech and other utility models are left out), read-only roles run as
+  OpenCode's `plan` agent, and a tier is pointed at a model with `setup --model
+  opencode:S2=<provider>/<model>`. Its usage cannot be measured ahead of a limit, and it is rated 3
+  throughout until it has been used more. Contributed by @gurkan0791
+- Release files carry a signed build provenance attestation (`gh attestation verify <file> --repo
+  osrbck/skillbook`), and the `npm` job checks it before it publishes the same files
+- `eval/`: a small evaluation of `gitcommit`'s grouping and of `agentack`'s sizing and review, with
+  its cases, raw results and limits. `go run ./eval report` rebuilds the tables; CI calls no model
+- `scripts/validate.py` also checks for leftover placeholders, the size of `SKILL.md` (under 24,000
+  bytes) and the length of `compatibility`
+
+### Changed
+- `agentack`: setup, changing the roster, init and how to use the strongest model moved from
+  `SKILL.md` to `references/` (`setup.md`, `roster.md`, `init.md`, `strongest-model.md`), which
+  `SKILL.md` points to where they are needed. No rule changed. `SKILL.md` is now about 21 KB, under
+  the 24,000 bytes Antigravity loads in full
+- `agentack`: Codex's S3 and S4 default to GPT-6.3 Astra (released 2026-12-11); the listing still
+  picks the newest Astra an account has, so GPT-6.2 Astra serves where 6.3 is missing. Ratings are
+  unchanged until 6.3 has independent numbers
+- `agentack`: Gemini 4 Argon is retired (2026-11-30) and is never used, even where `agy models`
+  still lists it: Antigravity's S2 to S4 run on Neon or Carbon, and Argon no longer counts as a
+  conducting model in Antigravity or Kiro
+- `deepsearch`: Codex's `top` and `deep` default to GPT-6.3 Astra (released 2026-12-11); the newest
+  Astra an account lists is still preferred
+- `deepsearch`: Gemini 4 Argon is retired (2026-11-30) and is never used, even where `agy models`
+  still lists it
+- One version for everything: a skill no longer has a version of its own. `skillbook version` and
+  every helper (`skillbook gitcommit --version` and the others) report the version of the program,
+  and the skills' changes are listed here, each line starting with the skill's name. `agentack` was
+  2.1.0 before, `gitcommit` and `worklog` 0.3.0, `deepsearch` 0.1.0; the changelogs in the skills'
+  folders keep that history
+- Skills call the program as `"skillbook"` instead of the `{{skillbook}}` placeholder, so a skill
+  copied without `skillbook install` works wherever the program is on PATH, and says what to install
+  when it is missing. `install` still writes the program's full path
+- npm publishing signs in through trusted publishing (OIDC); the `NPM_TOKEN` secret is only a
+  fallback until that is set up (see "One-time setup" in `CONTRIBUTING.md`)
+- The release workflow fits GitHub's immutable releases, removes a draft left by a run that was cut
+  off, accepts only `vX.Y.Z`, and runs once per version at a time
+
+### Fixed
+- `agentack`: two examples in `references/sizing.md` contradicted the sizing rules: a page with its
+  own table and transfers of credits are Heavy (schema change, money), not Standard
+- `agentack`: `dispatch` and `new-brief` work when the skill is in no agent's own skills folder (a
+  project's skills folder, a copy made by another tool): the helper writes the copy of the skill
+  built into the program to its state folder once and uses that. It used to refuse
+- The release waits up to 45 minutes for npm's scan of the six system packages (it was 15 per
+  package), and running it again goes on from where it stopped
+- The release publishes the npm launcher only after all six system packages can be downloaded. npm
+  makes a new version visible after a few minutes; a launcher installed in that gap had no program
+  to start (`the build for … is not installed`), and installing again did not repair it
+- `worklog` reads the files of a Codex `apply_patch` on Windows in full: a path was cut at its first
+  backslash
+- `agentack init` lists a migrations folder once on macOS and Windows, whose file systems do not
+  tell `Migrations` from `migrations`
+
+## [0.4.0] - 2026-12-10
+
+Every helper is in the program; no skill needs Python.
 
 ### Changed
 - Every skill's helper is part of the skillbook program now: `worklog`, `deepsearch` and
@@ -27,9 +95,6 @@ versions: a version is a release of the skillbook program, on GitHub and on npm.
   check of a skill's structure) is the only Python left, and it is a tool for contributors
 
 ### Fixed
-- The release publishes the npm launcher only after all six system packages can be downloaded.
-  npm makes a new version visible after a few minutes; a launcher installed in that gap had no
-  program to start (`the build for … is not installed`), and installing again did not repair it
 - A Windows checkout no longer turns line endings into CRLF (`.gitattributes`), which failed
   the `gofmt` check there and would have changed the skills built into a Windows build
 

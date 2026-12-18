@@ -1,6 +1,9 @@
 # Changelog
 
-Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) · [Semantic Versioning](https://semver.org/).
+Since skillbook 0.5.0 this skill has no version of its own: it carries the version of the
+skillbook program, and its changes are listed in the [root changelog](../../CHANGELOG.md), each
+line starting with the skill's name. What follows is its history until then, under the version
+numbers it had.
 
 ## [0.3.0] - 2026-12-10
 

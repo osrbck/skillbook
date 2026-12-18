@@ -3,7 +3,6 @@
 <rect width="2000" height="1130" fill="#1a1e26"/><rect width="2000" height="1130" fill="url(#g)"/>
 <text x="60" y="74" font-family="Inter, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="40" font-weight="900" fill="#f3efe6" text-anchor="start" letter-spacing="0.5">Agentack</text>
 <text x="268" y="74" font-family="Inter, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="24" font-weight="700" fill="#9aa3b2" text-anchor="start" letter-spacing="0">— agentic stack</text>
-<rect x="1768" y="46" width="172" height="36" rx="18" fill="none" stroke="#3a4252" stroke-width="1.5"/><text x="1854" y="70" font-family="Inter, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="15" font-weight="700" fill="#f3efe6" text-anchor="middle" letter-spacing="0.5">Sürüm 2.1.0</text>
 <text x="60" y="106" font-family="Inter, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="16" font-weight="600" fill="#9aa3b2" text-anchor="start" letter-spacing="0.3">her stack · her mimari · Claude · Codex · Antigravity · Cursor · Kiro</text>
 <path d="M190 298 V434" stroke="#d9dee8" stroke-width="5"/>
 <path d="M330 591 H331 Q345 591 345 577 V375 Q345 361 359 361 H395.0" fill="none" stroke="#5ccbb9" stroke-width="5" stroke-linejoin="round"/>
