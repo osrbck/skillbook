@@ -147,7 +147,7 @@ architecture: [`references/architecture/`](skills/agentack/references/architectu
 | **S4** | hard-to-reverse decisions | decider | Fable | GPT-6.3 Astra (high) | Gemini 4 Carbon, else Neon | a model you name | a model you name |
 | **S3** | plan, design & review | conductor, architect, backend-architect, designer, reviewer | Opus | GPT-6.3 Astra, else Sol (high) | Gemini 4 Neon | a model you name | a model you name |
 | **S2** | build | backend, frontend (be-/fe-/fs-&lt;stack&gt;), qa | Sonnet | GPT-6.2 Sol (medium) | Gemini 4 Neon (medium) | Auto | Composer |
-| **S1** | mechanical | scout, contract-guard | Haiku | GPT-6 Luna | Gemini 4 Hydrogen | Auto | Auto |
+| **S1** | mechanical | scout, contract-guard | Haiku | GPT-6 Luna | Gemini Helium | Auto | Auto |
 | | **can conduct** | | yes | yes | yes | yes, on a named Opus-class model | no |
 
 Four can host the conductor: Claude Code, Codex, Antigravity and Kiro. Cursor and OpenCode are
@@ -184,7 +184,7 @@ dated and sourced in [`strengths.md`](skills/agentack/references/strengths.md).
 | Sonnet and peers (S2) | named files, steps, output shape, boundaries |
 | GPT-6.2 Sol, Auto routers | every step in order, nothing left implicit |
 | Fable, GPT-6.3 Astra, Gemini 4 Carbon (S4) | the open question plus the evidence, as to a peer |
-| Haiku, GPT-6 Luna, Gemini 4 Hydrogen (S1) | exact rules with input/output examples, small batches, spot checks |
+| Haiku, GPT-6 Luna, Gemini Helium (S1) | exact rules with input/output examples, small batches, spot checks |
 
 The conductor gets the right template for whichever model a role runs on. The strongest model is
 called at three points only: a hard-to-reverse decision, a second opinion on it, and an

@@ -305,7 +305,10 @@ func fakeCLI(name string, args []string) int {
 		return 0 // no model list: the CLI's own default is used
 	}
 	if name == "agy" && len(args) > 0 && args[0] == "models" {
-		fmt.Println("gemini-4-hydrogen-low\tGemini 4 Hydrogen Low\ngemini-4-carbon-high\tGemini 4 Carbon High")
+		// as `agy models` prints it; Helium's slug carries no version number
+		fmt.Println("Fetching available models...\ngemini-4-hydrogen-low\tGemini 4 Hydrogen Low\n" +
+			"gemini-helium-medium\tGemini Helium (Medium)\ngemini-helium-low\tGemini Helium (Low)\n" +
+			"gemini-pro-orchestrator\tOrchestrator (Carbon)\ngemini-4-carbon-high\tGemini 4 Carbon High")
 		return 0
 	}
 	if name == "kiro-cli" && value("-f") == "json" {
@@ -628,7 +631,7 @@ func asked(t *testing.T, log string) []obj {
 }
 
 func TestReportIsWrittenByTheSmallModel(t *testing.T) {
-	want := map[string]string{"claude": "haiku", "codex": "", "agy": "gemini-4-hydrogen-low", "kiro": "claude-haiku-5.5"}
+	want := map[string]string{"claude": "haiku", "codex": "", "agy": "gemini-helium-low", "kiro": "claude-haiku-5.5"}
 	for _, host := range []string{"claude", "codex", "agy", "kiro"} {
 		log := filepath.Join(t.TempDir(), "log")
 		code, stdout, stderr := run([]string{"FAKE_LOG=" + log}, "report", "1d", "--in", host)

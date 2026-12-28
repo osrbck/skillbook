@@ -19,7 +19,7 @@ selected provider.
 |---|---|---|---|---|---|
 | `claude` Claude Code | fable | opus | sonnet | haiku | yes |
 | `codex` Codex | gpt-6.3-astra (high) | gpt-6.3-astra (medium), else gpt-6.2-sol (high) | gpt-6.2-sol (medium) | gpt-6-luna (low) | yes |
-| `agy` Antigravity | Gemini 4 Carbon, else Neon | Gemini 4 Neon | Gemini 4 Neon (medium) | Gemini 4 Hydrogen | yes (app, IDE, CLI) |
+| `agy` Antigravity | Gemini 4 Carbon, else Neon | Gemini 4 Neon | Gemini 4 Neon (medium) | Gemini Helium, else Gemini 4 Hydrogen | yes (app, IDE, CLI) |
 | `cursor` Cursor | — name one | — name one | Composer | Auto | no |
 | `kiro` Kiro | — name one | — name one | Auto | Auto | yes (IDE and CLI), on a named Opus-class model |
 | `opencode` OpenCode | from `opencode models` | from `opencode models` | from `opencode models` | from `opencode models` | no |
@@ -32,7 +32,8 @@ selected provider.
   serves where the newest is missing. Free and Go plans list only Luna, which then covers S1 and the other tiers drop.
 - Antigravity is placed where Gemini is strong: Gemini 4 Neon (released 2026-11-18, on paid
   plans) plans, reviews, builds at medium effort and reads anything visual. Carbon decides where
-  an account has it, otherwise Neon does. Mechanical work runs on Gemini 4 Hydrogen. Gemini 4
+  an account has it, otherwise Neon does. Mechanical work runs on Gemini Helium (released
+  2026-12-18, Hydrogen's successor at the same price), else on Gemini 4 Hydrogen. Gemini 4
   Argon was retired on 2026-11-30 and is never used, even where a listing still shows it. 3.8
   Flash left personal plans the same day and 3.1 Pro in October 2026; an account that still
   lists them (Enterprise, for example) gets them where Neon or Hydrogen is missing.
@@ -58,7 +59,7 @@ Models differ in how much they want spelled out. Each tier of each provider has 
 | `goal` | goal, context, constraints, what done looks like | S3 on Claude (Opus), Antigravity (Neon) |
 | `structured` | named files, steps, output shape, boundaries | S2 on Claude (Sonnet), Antigravity (Neon), Cursor Composer |
 | `explicit` | every step in order, nothing implicit | GPT-6.2 Sol on Codex (S2, and S3 where it stands in for Astra), any Auto router |
-| `rules` | exact rule set with input/output examples, small batches, spot checks | S1 everywhere (Haiku, GPT-6 Luna, Gemini 4 Hydrogen) |
+| `rules` | exact rule set with input/output examples, small batches, spot checks | S1 everywhere (Haiku, GPT-6 Luna, Gemini Helium) |
 | `peer` | the open question plus the evidence | S4 everywhere (Fable, GPT-6.3 Astra, Gemini 4 Carbon) |
 
 - The Claude and OpenAI rows follow what those models are known to respond to best. The Gemini,

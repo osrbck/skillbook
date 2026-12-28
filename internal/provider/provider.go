@@ -30,14 +30,15 @@ var (
 	// Words that mark a provider's small and fast family, best first. The newest version of the
 	// first family the account lists is used, so a new release needs no change here.
 	small = map[string][]string{"claude": {"haiku"}, "codex": {"luna", "nano", "mini"},
-		"agy":  {"flash-lite", "hydrogen", "flash"},
+		"agy":  {"flash-lite", "helium", "hydrogen", "flash"},
 		"kiro": {"haiku", "luna", "flash-lite", "flash", "nano", "mini"}}
 	efforts = []string{"minimal", "low", "medium", "high", "xhigh", "max"}
 
 	ansi        = regexp.MustCompile(`\x1b\[[0-9;?]*[A-Za-z]|\x1b\][^\x07]*\x07`)
 	unknownFlag = regexp.MustCompile(`(?i)unknown (option|argument|flag)|unexpected argument|unrecogni[sz]ed|invalid option|` +
 		`no such option|flag provided but not defined`)
-	modelSlug   = regexp.MustCompile(`^[a-z][a-z0-9.]*-[a-z0-9.\-]*\d[a-z0-9.\-]*$`)
+	// a slug need not carry a version: Gemini Helium is listed as gemini-helium-low
+	modelSlug   = regexp.MustCompile(`^[a-z][a-z0-9.]*(?:-[a-z0-9.]+)+$`)
 	versionIn   = regexp.MustCompile(`\d+(?:\.\d+)*`)
 	previewWord = regexp.MustCompile(`(?i)experimental|preview`)
 )

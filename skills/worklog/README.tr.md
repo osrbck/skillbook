@@ -40,7 +40,7 @@ Toplam ≈5s 40dk · 6 commit · Claude Code, Codex, Kiro
 ```
 
 - **Ucuz.** Bir özeti toparlamak, çalıştığın modeli gerektirmez. worklog bu işi `gitcommit` gibi
-  sağlayıcının küçük modeline verir (Claude Haiku, GPT Luna, Gemini Hydrogen ya da Flash-Lite,
+  sağlayıcının küçük modeline verir (Claude Haiku, GPT Luna, Gemini Helium, Hydrogen ya da Flash-Lite,
   Kiro'da listedeki en ucuzu), sağlayıcının kendi CLI'ı üzerinden. O model kullanılamazsa ajanın
   raporu aynı özet ve kurallarla kendisi yazar.
 

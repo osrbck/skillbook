@@ -9,6 +9,17 @@ versions: a version is a release of the skillbook program, on GitHub and on npm.
 
 ## [Unreleased]
 
+### Changed
+- `agentack`: Antigravity's mechanical tier (S1) runs on Gemini Helium (released 2026-12-18,
+  Hydrogen's successor at the same price) where `agy models` lists it, else on Gemini 4 Hydrogen
+  as before; the default when the listing cannot be read is `gemini-helium`. The rating stays at 2
+- `gitcommit`, `worklog`: in Antigravity the small model is Gemini Helium where it is listed and no
+  Flash-Lite is, before Hydrogen; a dry run with `gemini-helium-low` returned a valid commit plan
+
+### Fixed
+- `gitcommit`, `worklog`: a model in `agy models` whose slug carries no version number
+  (`gemini-helium-low`) was skipped, so the small model fell back to Hydrogen
+
 ## [0.5.0] - 2026-12-18
 
 Skills work without our installer, release files prove where they were built, and there is a first

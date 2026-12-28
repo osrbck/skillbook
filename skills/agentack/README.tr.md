@@ -144,7 +144,7 @@ kurallar: [`references/architecture/`](skills/agentack/references/architecture/)
 | **S4** | geri dönüşü pahalı kararlar | decider | Fable | GPT-6.3 Astra (yüksek efor) | Gemini 4 Carbon, yoksa Neon | adını verdiğin model | adını verdiğin model |
 | **S3** | plan, tasarım ve kontrol | conductor, architect, backend-architect, designer, reviewer | Opus | GPT-6.3 Astra, yoksa Sol (yüksek efor) | Gemini 4 Neon | adını verdiğin model | adını verdiğin model |
 | **S2** | inşa | backend, frontend (be-/fe-/fs-&lt;stack&gt;), qa | Sonnet | GPT-6.2 Sol (orta efor) | Gemini 4 Neon (orta efor) | Auto | Composer |
-| **S1** | mekanik iş | scout, contract-guard | Haiku | GPT-6 Luna | Gemini 4 Hydrogen | Auto | Auto |
+| **S1** | mekanik iş | scout, contract-guard | Haiku | GPT-6 Luna | Gemini Helium | Auto | Auto |
 | | **conductor olabilir** | | evet | evet | evet | evet, adı belli Opus sınıfı bir modelde | hayır |
 
 Dört sağlayıcı conductor'a ev sahipliği yapabilir: Claude Code, Codex, Antigravity ve Kiro.
@@ -184,7 +184,7 @@ değiştirilebilir. Puanların tarihi ve dayanakları:
 | Sonnet ve dengi (S2) | adı belli dosyalar, adımlar, çıktı biçimi, sınırlar |
 | GPT-6.2 Sol, Auto yönlendiriciler | sırayla her adım, hiçbir şey örtük değil |
 | Fable, GPT-6.3 Astra, Gemini 4 Carbon (S4) | açık soru ve kanıt, bir meslektaşa sorar gibi |
-| Haiku, GPT-6 Luna, Gemini 4 Hydrogen (S1) | girdi/çıktı örnekli kesin kurallar, küçük partiler, örnekleme kontrolü |
+| Haiku, GPT-6 Luna, Gemini Helium (S1) | girdi/çıktı örnekli kesin kurallar, küçük partiler, örnekleme kontrolü |
 
 Conductor, rol hangi modelde çalışıyorsa ona uygun şablonu alır. En güçlü model sadece üç noktada
 çağrılır: geri dönüşü pahalı bir karar, o karara ikinci görüş ve iki başarısız denemeden sonraki

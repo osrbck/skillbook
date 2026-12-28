@@ -151,7 +151,7 @@ to put in it (`put_in`):
 | `goal` | plan-and-review class: Opus, GPT-6.3 Astra and peers | the goal, context, constraints, what done looks like. No step list |
 | `structured` | build class: Sonnet and peers | named files, numbered steps, output shape, boundaries |
 | `explicit` | literal models: GPT-6.2 Sol, Auto routers | every step in order with its file and visible result; exact commands and expected output; nothing implicit |
-| `rules` | mechanical class: Haiku, GPT-6 Luna, Gemini 4 Hydrogen | an exact rule set, a real input/output example, a small batch |
+| `rules` | mechanical class: Haiku, GPT-6 Luna, Gemini Helium | an exact rule set, a real input/output example, a small batch |
 | `peer` | the strongest model: Fable, GPT-6.3 Astra, Gemini 4 Carbon | the open question plus the evidence, as to a peer |
 
 - Fill in the template you were given and stay in its style. Step lists in a `goal` brief waste a

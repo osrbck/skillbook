@@ -42,7 +42,7 @@ Total ≈5h 40m · 6 commits · Claude Code, Codex, Kiro
 ```
 
 - **Cheap.** Summarising a digest does not need the model you work with. Like `gitcommit`,
-  worklog hands it to your provider's small model (Claude Haiku, GPT Luna, Gemini Hydrogen or
+  worklog hands it to your provider's small model (Claude Haiku, GPT Luna, Gemini Helium, Hydrogen or
   Flash-Lite, on Kiro the cheapest listed) through the provider's own CLI. If that model cannot
   be used, your agent writes the report itself from the same digest and rules.
 

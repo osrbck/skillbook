@@ -70,7 +70,7 @@ Each one below names what it rests on. "Inferred" means there is no direct bench
 - mechanical 3: Luna is cheap and scores well on DeepSWE (66.6%) but low on Terminal-Bench 4.0
   (16.4%): fine for rule-following batches, not for open-ended loops.
 
-**Antigravity** (Gemini 4 Carbon · Neon · Hydrogen)
+**Antigravity** (Gemini 4 Carbon · Neon · Gemini Helium)
 - Argon was retired and 3.8 Flash left personal plans on 2026-11-30; Argon is never used. The
   evidence below was gathered on them; Neon and Hydrogen took their seats and the ratings are unchanged until they are reviewed.
 - visual 5: native image, video and PDF input; Argon places near the top of SWE-bench Multimodal.
@@ -83,6 +83,9 @@ Each one below names what it rests on. "Inferred" means there is no direct bench
 - mechanical 2: 3.8 Flash scored 19% on Terminal-Bench 4.0. Gemini 4 Hydrogen, used where
   listed, has no independent benchmark yet. It answered a small read-and-compute check correctly
   and faster than 3.8 Flash on 2026-11-16, so the rating stays at 2 until one appears.
+  Gemini Helium (2026-12-18) succeeds Hydrogen at S1 where listed. Google reports it ahead of
+  Hydrogen on SWE-sweep (18.9% against 13.5%) and faster at the same price; that is the vendor's
+  own figure, so the rating stays at 2. It wrote a valid commit plan headless on 2026-12-21.
 - Flash-Lite class models are never used.
 - Neon (2026-11-18) takes S2 to S3, and S4 where there is no Carbon. It leads the Artificial
   Analysis Coding Agent Index (run through the Antigravity CLI) and scores 65.2% on

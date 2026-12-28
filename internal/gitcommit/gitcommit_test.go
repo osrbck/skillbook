@@ -1110,6 +1110,8 @@ func TestTheSmallCurrentModelOfEachProvider(t *testing.T) {
 	eq(t, pickModel("agy", ids("gemini-4-hydrogen-high", "gemini-4-hydrogen-low", "gemini-3.8-flash-low")),
 		"gemini-4-hydrogen-low", "Hydrogen, Gemini 4's small model, before 3.8 Flash")
 	eq(t, pickModel("agy", ids("gemini-4-hydrogen-low", "gemini-3.5-flash-lite")), "gemini-3.5-flash-lite")
+	eq(t, pickModel("agy", ids("gemini-4-hydrogen-low", "gemini-helium-high", "gemini-helium-low", "gemini-helium-medium")),
+		"gemini-helium-low", "Helium, Hydrogen's successor, at its lightest effort")
 	kiro := []model{rate("auto", 1.0, false), rate("claude-opus-5.5", 2.0, false), rate("claude-haiku-4.5", 0.4, false),
 		rate("claude-haiku-5.5", 0.06, false), rate("qwen3-coder-next", 0.05, true)}
 	eq(t, pickModel("kiro", kiro), "claude-haiku-5.5")

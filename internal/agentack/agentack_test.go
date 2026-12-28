@@ -463,6 +463,15 @@ func TestAgyMechanicalPrefersHydrogenWhereListed(t *testing.T) {
 	k.eq(primary(d, "qa"), "agy:gemini-4-neon-medium", "Hydrogen does not take build work")
 }
 
+func TestAgyMechanicalPrefersHeliumOverHydrogen(t *testing.T) {
+	k := setup(t)
+	env := M{fakeEnv + "AGY_MODELS": "gemini-4-neon-high,gemini-4-neon-medium,gemini-helium-high," +
+		"gemini-helium-medium,gemini-helium-low,gemini-4-hydrogen-medium,gemini-pro-orchestrator-neon"}
+	_, d := k.with(env, "setup", "--providers", "agy")
+	k.eq(primary(d, "scout"), "agy:gemini-helium-medium", "Helium succeeds Hydrogen")
+	k.eq(primary(d, "qa"), "agy:gemini-4-neon-medium", "Helium does not take build work")
+}
+
 func TestAgyBuildWithoutNeonRunsOnProAtHighEffort(t *testing.T) {
 	k := setup(t)
 	env := M{fakeEnv + "AGY_MODELS": "gemini-3.1-pro-high,gemini-3.1-pro-low,gemini-3.8-flash-medium"}
@@ -493,9 +502,9 @@ func TestAgyDefaultsAreModelsPersonalPlansStillHave(t *testing.T) {
 	for tier, spec := range providers["agy"].tiers {
 		models[tier] = spec.str("model")
 	}
-	want := M{"S4": "gemini-4-carbon", "S3": "gemini-4-neon", "S2": "gemini-4-neon", "S1": "gemini-4-hydrogen"}
+	want := M{"S4": "gemini-4-carbon", "S3": "gemini-4-neon", "S2": "gemini-4-neon", "S1": "gemini-helium"}
 	if !reflect.DeepEqual(models, want) {
-		t.Errorf("got %v, want %v: Argon (retired) and 3.8 Flash left on 2026-11-30", models, want)
+		t.Errorf("got %v, want %v: Argon (retired) and 3.8 Flash left on 2026-11-30; Helium succeeded Hydrogen", models, want)
 	}
 }
 

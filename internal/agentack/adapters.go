@@ -254,21 +254,22 @@ func antigravity() *provider {
 		// Gemini is used where it is strong: analysis, review, long context and anything visual
 		// run on Gemini 4 Neon (released 2026-11-18); Carbon decides where the plan has it. Build
 		// runs on Neon at medium effort (3.1 Pro left individual plans in October 2026),
-		// mechanical work on Gemini 4 Hydrogen where listed, else 3.8 Flash, and both tiers are
+		// mechanical work on Gemini Helium (released 2026-12-18, Hydrogen's successor) where listed,
+		// else Gemini 4 Hydrogen, else 3.8 Flash, and both tiers are
 		// rated as a last resort. Flash-Lite class models and the Orchestrator agents in
 		// `agy models` are never used. Gemini 4 Argon was retired on 2026-11-30 and is never
 		// used, even where a listing still shows it. The defaults (used when the listing cannot
-		// be read) are Carbon for S4, Neon for S2-S3 and Hydrogen for S1.
+		// be read) are Carbon for S4, Neon for S2-S3 and Helium for S1.
 		tiers: map[string]*Obj{"S4": obj("model", "gemini-4-carbon", "effort", "high"),
 			"S3": obj("model", "gemini-4-neon", "effort", "high"),
 			"S2": obj("model", "gemini-4-neon", "effort", "medium"),
-			"S1": obj("model", "gemini-4-hydrogen", "effort", "medium")},
+			"S1": obj("model", "gemini-helium", "effort", "medium")},
 		match: map[string][][]string{
 			"S4": {{"karbon"}, {"carbon"}, {"neon"}},
 			"S3": {{"neon"}, {"3.1-pro"}},
 			// build runs on Neon at medium; a Pro or Flash stand-in gets the high-effort variant
 			"S2": {{"neon"}, {"3.1-pro", "high"}, {"3.1-pro"}, {"3.8-flash", "high"}, {"3.8-flash"}},
-			"S1": {{"hydrogen"}, {"3.8-flash"}, {"flash"}},
+			"S1": {{"helium"}, {"hydrogen"}, {"3.8-flash"}, {"flash"}},
 		},
 		never: []string{"lite", "orchestrator", "argon"},
 		ratings: map[string]int{"decide": 4, "plan": 4, "review": 4, "visual": 5, "backend": 2, "frontend": 2,
@@ -515,7 +516,7 @@ func opencode() *provider {
 			"S4": {{"fable"}, {"opus"}, {"astra"}, {"carbon"}, {"karbon"}},
 			"S3": {{"opus"}, {"astra"}, {"neon"}, {"sonnet"}, {"3.1-pro"}},
 			"S2": {{"sonnet"}, {"sol"}, {"coder"}, {"qwen"}, {"deepseek"}, {"glm"}, {"llama"}, {"big-pickle"}},
-			"S1": {{"haiku"}, {"luna"}, {"hydrogen"}, {"flash"}, {"mini"}, {"nano"}, {"free"}},
+			"S1": {{"haiku"}, {"luna"}, {"helium"}, {"hydrogen"}, {"flash"}, {"mini"}, {"nano"}, {"free"}},
 		},
 		never:        []string{"embed", "rerank", "ocr", "asr", "guard", "tts", "whisper", "voxcpm"},
 		ratings:      map[string]int{"backend": 3, "frontend": 3, "test": 3, "mechanical": 3}, // not yet rated
