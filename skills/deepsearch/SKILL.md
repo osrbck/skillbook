@@ -22,9 +22,11 @@ Talk to the user in their language. Run the helper from the folder the user is w
 Below, `$R` stands for the start of that line: `"skillbook" deepsearch`. It prints JSON; the
 `next` field says what to do next. Exit code 2 = it refused, `text` says why.
 
-If the shell cannot find `skillbook`, use `"$HOME/.skillbook/bin/skillbook"` in its place. If that
-is missing too, tell the user to install it (`npx @osrbck/skillbook install deepsearch`, or see
-github.com/osrbck/skillbook) and stop: never install it yourself without their yes.
+If the shell cannot find `skillbook`, use `"$HOME/.skillbook/bin/skillbook"` in its place. If the
+program is missing or cannot be run (an antivirus may have blocked or removed it), stop: give the
+user the error and how to install it (`npx @osrbck/skillbook install deepsearch`, or see
+github.com/osrbck/skillbook). Do not do the helper's work yourself, and never install it without
+their yes.
 
 ## The call
 

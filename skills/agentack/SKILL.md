@@ -28,9 +28,11 @@ in full every time, quotes included (in PowerShell, put `& ` in front of the quo
 "skillbook" agentack <command> [options]
 ```
 
-If the shell cannot find `skillbook`, use `"$HOME/.skillbook/bin/skillbook"` in its place. If that
-is missing too, tell the user to install it (`npx @osrbck/skillbook install agentack`, or see
-github.com/osrbck/skillbook) and stop: never install it yourself without their yes.
+If the shell cannot find `skillbook`, use `"$HOME/.skillbook/bin/skillbook"` in its place. If the
+program is missing or cannot be run (an antivirus may have blocked or removed it), stop: give the
+user the error and how to install it (`npx @osrbck/skillbook install agentack`, or see
+github.com/osrbck/skillbook). Do not do the helper's work yourself, and never install it without
+their yes.
 
 ## 0. Start of a call
 

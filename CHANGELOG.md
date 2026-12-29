@@ -10,6 +10,9 @@ versions: a version is a release of the skillbook program, on GitHub and on npm.
 ## [Unreleased]
 
 ### Changed
+- Every skill stops and tells the user when the program is missing or cannot be run, for example
+  because an antivirus removed it, instead of doing the helper's work itself. The READMEs say what
+  to do when Windows Defender flags `skillbook.exe`
 - `agentack`: Antigravity's mechanical tier (S1) runs on Gemini Helium (released 2026-12-18,
   Hydrogen's successor at the same price) where `agy models` lists it, else on Gemini 4 Hydrogen
   as before; the default when the listing cannot be read is `gemini-helium`. The rating stays at 2

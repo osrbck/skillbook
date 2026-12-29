@@ -20,9 +20,11 @@ now: Claude Code → `claude`, Codex → `codex`, Antigravity → `agy`, Kiro �
 the language the user writes in (`English`, `Türkçe`, …). The helper reads the sessions of all
 the tools, whichever one you are running in, and only reads.
 
-If the shell cannot find `skillbook`, use `"$HOME/.skillbook/bin/skillbook"` in its place. If that
-is missing too, tell the user to install it (`npx @osrbck/skillbook install worklog`, or see
-github.com/osrbck/skillbook) and stop: never install it yourself without their yes.
+If the shell cannot find `skillbook`, use `"$HOME/.skillbook/bin/skillbook"` in its place. If the
+program is missing or cannot be run (an antivirus may have blocked or removed it), stop: give the
+user the error and how to install it (`npx @osrbck/skillbook install worklog`, or see
+github.com/osrbck/skillbook). Do not do the helper's work yourself, and never install it without
+their yes.
 
 ## Range
 
